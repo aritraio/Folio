@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Pencil, Trash2, SkipForward, Target, CalendarDays } from 'lucide-react';
-import { useData } from '../contexts/DataContext';
-import { getPlanning, saveGoal, saveRecurring, removePlanItem } from '../services/planning';
-import { nextOccurrence, localDate } from '../utils/financeV2';
-import { formatMoney } from '../utils/formatCurrency';
-import { PageHeading, Panel, Progress } from '../components/ui/WorkspaceUI';
-import Modal from '../components/ui/Modal';
-import Input from '../components/ui/Input';
-import Select from '../components/ui/Select';
-import Button from '../components/ui/Button';
+import { useData } from '@/contexts/DataContext';
+import { getPlanning, saveGoal, saveRecurring, removePlanItem } from '@/services/planning';
+import { nextOccurrence, localDate } from '@/utils/financeV2';
+import { formatMoney } from '@/utils/formatCurrency';
+import { PageHeading, Panel, Progress } from '@/components/ui/WorkspaceUI';
+import Modal from '@/components/ui/Modal';
+import Input from '@/components/ui/Input';
+import Select from '@/components/ui/Select';
+import Button from '@/components/ui/Button';
 import BudgetsPage from './BudgetsPage';
 export default function PlanPage() {
   const { accounts } = useData(),

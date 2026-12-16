@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Send, ArrowUpRight, ShieldCheck, Sparkles } from 'lucide-react';
-import { useData } from '../contexts/DataContext';
-import { PageHeading, Panel } from '../components/ui/WorkspaceUI';
-import { currentMonth } from '../utils/financeV2';
-import { formatMoney } from '../utils/formatCurrency';
-import { inferQuestion, answerQuestion } from '../services/assistant';
-import { api, cloudStatus } from '../services/cloud';
+import { useData } from '@/contexts/DataContext';
+import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
+import { currentMonth } from '@/utils/financeV2';
+import { formatMoney } from '@/utils/formatCurrency';
+import { inferQuestion, answerQuestion } from '@/services/assistant';
+import { api, cloudStatus } from '@/services/cloud';
 export default function AssistantPage() {
   const data = useData(),
     [question, setQuestion] = useState(''),

@@ -11,7 +11,7 @@ import {
   getDemoProfilesList,
   switchDemoProfile,
   subscribeToData,
-} from '../services/storage.js';
+} from '@/services/storage.js';
 
 const DataContext = createContext(null);
 

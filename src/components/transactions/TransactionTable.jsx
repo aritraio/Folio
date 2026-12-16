@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { formatMoney } from '../../utils/formatCurrency';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import { formatMoney } from '@/utils/formatCurrency';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import TransactionRow from './TransactionRow';
-import EmptyState from '../ui/EmptyState';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function TransactionTable({ transactions, onEdit, onDelete, accounts }) {
   const [pendingDelete, setPendingDelete] = useState(null);

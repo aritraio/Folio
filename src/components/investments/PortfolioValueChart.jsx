@@ -1,6 +1,6 @@
 import React from 'react';
 import { LineChart } from 'lucide-react';
-import { formatMoney } from '../../utils/formatCurrency';
+import { formatMoney } from '@/utils/formatCurrency';
 export default function PortfolioValueChart({ totalCurrent = 0 }) {
   return (
     <section className="v-panel">

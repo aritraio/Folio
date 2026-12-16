@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ArrowRight, X } from 'lucide-react';
-import { useData } from '../../contexts/DataContext';
-import { formatMoney } from '../../utils/formatCurrency';
-import { formatDate } from '../../utils/dateUtils';
+import { useData } from '@/contexts/DataContext';
+import { formatMoney } from '@/utils/formatCurrency';
+import { formatDate } from '@/utils/dateUtils';
 
 function useDebouncedValue(value, delay = 150) {
   const [debounced, setDebounced] = useState(value);

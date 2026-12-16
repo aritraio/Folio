@@ -9,18 +9,18 @@
 
 ## Phase Overview
 
-| Phase | Title | Priority | Effort | Audit Dimension |
-|---|---|---|---|---|
-| 17 | Fintech Data Integrity Hotfixes — remove fabricated charts | **P0 Immediate** | S | Fintech 20% |
-| 18 | Storage Save-Path Validation + Transactional Writes | **P0 Immediate** | M | Security 15%, Fintech 20% |
-| 19 | Security Headers, CSP, XSS & Export Safety | **P0 Immediate** | S–M | Security 15% |
-| 20 | Accessibility Blockers — table, sort, contrast, SR noise | **P0 Immediate** | S–M | A11y 15% |
-| 21 | Architecture Refactor — split god-module, selectors | **P1 Short-term** | M–L | Architecture 20% |
-| 22 | Money Math — integer paise, invariants, IRR/CAGR | **P1 Short-term** | M | Fintech 20% |
-| 23 | Performance — lazy charts, virtualization, bundle budgets | **P1 Short-term** | M | Performance 15% |
-| 24 | Test & Quality Gates — components, E2E, lint, types | **P1 Short-term** | M–L | Tests 15% |
-| 25 | Privacy Hardening — encryption, fonts, PII minimization | **P2 Long-term** | L | Security 15% |
-| 26 | Strategic Features — PWA, sync, CSV, recurring, FX | **P2 Long-term** | L–XL | Roadmap v1.1+ |
+| Phase | Title                                                      | Priority          | Effort | Audit Dimension           |
+| ----- | ---------------------------------------------------------- | ----------------- | ------ | ------------------------- |
+| 17    | Fintech Data Integrity Hotfixes — remove fabricated charts | **P0 Immediate**  | S      | Fintech 20%               |
+| 18    | Storage Save-Path Validation + Transactional Writes        | **P0 Immediate**  | M      | Security 15%, Fintech 20% |
+| 19    | Security Headers, CSP, XSS & Export Safety                 | **P0 Immediate**  | S–M    | Security 15%              |
+| 20    | Accessibility Blockers — table, sort, contrast, SR noise   | **P0 Immediate**  | S–M    | A11y 15%                  |
+| 21    | Architecture Refactor — split god-module, selectors        | **P1 Short-term** | M–L    | Architecture 20%          |
+| 22    | Money Math — integer paise, invariants, IRR/CAGR           | **P1 Short-term** | M      | Fintech 20%               |
+| 23    | Performance — lazy charts, virtualization, bundle budgets  | **P1 Short-term** | M      | Performance 15%           |
+| 24    | Test & Quality Gates — components, E2E, lint, types        | **P1 Short-term** | M–L    | Tests 15%                 |
+| 25    | Privacy Hardening — encryption, fonts, PII minimization    | **P2 Long-term**  | L      | Security 15%              |
+| 26    | Strategic Features — PWA, sync, CSV, recurring, FX         | **P2 Long-term**  | L–XL   | Roadmap v1.1+             |
 
 **Definition of done for every phase:** `npm run lint` (0 warnings), `npm test -- --run` (all green + new tests), `npm run build` succeeds, manual light+dark + mobile check, no new `localStorage` keys without migration.
 
@@ -344,12 +344,12 @@
 
 > Already in `docs/roadmap.md:52-71` — expanded here with integrity constraints from this audit. Do not start until P0 green.
 
-- [ ] **26.1 CSV bank import (HDFC/ICICI/SBI/Chase):** client-side PapaParse, column mapper, dedupe hash (`date|amount|merchant`), preview + dry-run before commit. Must reuse Phase 18 validators + atomic writes. *Effort: L*
-- [ ] **26.2 Recurring engine:** `recurring: [{rule: 'RRULE:FREQ=MONTHLY', nextRun}]` + projected calendar; scheduled txns excluded from current-month totals until posted (fix `TransactionModal.jsx:188-192` “scheduled not tracked” gap). *Effort: M*
-- [ ] **26.3 Real FX conversion:** cached ECB/RBI rates + `convertedAmount` per txn currency; settings label honest until shipped (Phase 22.3). Never relabel without converting. *Effort: M*
-- [ ] **26.4 PWA offline:** service worker (Workbox), manifest, installable icons, offline fallback route. *Effort: M*
-- [ ] **26.5 E2E-encrypted sync adapters:** WebDAV / Supabase self-hosted, E2E-encrypted blobs (Phase 25 vault reuse), conflict resolution (last-write-wins + manual merge UI). *Effort: XL*
-- [ ] **26.6 Scale:** `@tanstack/react-virtual` tables, chart downsampling, IndexedDB pagination. Target 50k txns. *Effort: M*
+- [ ] **26.1 CSV bank import (HDFC/ICICI/SBI/Chase):** client-side PapaParse, column mapper, dedupe hash (`date|amount|merchant`), preview + dry-run before commit. Must reuse Phase 18 validators + atomic writes. _Effort: L_
+- [ ] **26.2 Recurring engine:** `recurring: [{rule: 'RRULE:FREQ=MONTHLY', nextRun}]` + projected calendar; scheduled txns excluded from current-month totals until posted (fix `TransactionModal.jsx:188-192` “scheduled not tracked” gap). _Effort: M_
+- [ ] **26.3 Real FX conversion:** cached ECB/RBI rates + `convertedAmount` per txn currency; settings label honest until shipped (Phase 22.3). Never relabel without converting. _Effort: M_
+- [ ] **26.4 PWA offline:** service worker (Workbox), manifest, installable icons, offline fallback route. _Effort: M_
+- [ ] **26.5 E2E-encrypted sync adapters:** WebDAV / Supabase self-hosted, E2E-encrypted blobs (Phase 25 vault reuse), conflict resolution (last-write-wins + manual merge UI). _Effort: XL_
+- [ ] **26.6 Scale:** `@tanstack/react-virtual` tables, chart downsampling, IndexedDB pagination. Target 50k txns. _Effort: M_
 
 ---
 
@@ -386,6 +386,6 @@ src/data/mockData.js             # Phases 17, 19
 
 ## Appendix C — Out of Scope / Non-Goals
 
-* No backend user accounts, no server-side PII, no ad/telemetry SDKs — local-first privacy is a feature, not a limitation.
-* No day-trading / tax-advice claims. CAGR/XIRR must ship with methodology footnotes.
-* No rewrite to Next.js / TS monorepo in this plan — incremental hardening first.
+- No backend user accounts, no server-side PII, no ad/telemetry SDKs — local-first privacy is a feature, not a limitation.
+- No day-trading / tax-advice claims. CAGR/XIRR must ship with methodology footnotes.
+- No rewrite to Next.js / TS monorepo in this plan — incremental hardening first.

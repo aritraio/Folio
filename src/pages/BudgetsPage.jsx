@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { Plus } from 'lucide-react';
-import Button from '../components/ui/Button';
-import Select from '../components/ui/Select';
-import EmptyState from '../components/ui/EmptyState';
-import BudgetCard from '../components/budgets/BudgetCard';
-import BudgetModal from '../components/budgets/BudgetModal';
-import { useData } from '../contexts/DataContext';
-import { saveBudget, updateBudget, deleteBudget } from '../services/storage';
-import { calcBudgetUtilization } from '../utils/calculations';
-import { formatMoney } from '../utils/formatCurrency';
+import Button from '@/components/ui/Button';
+import Select from '@/components/ui/Select';
+import EmptyState from '@/components/ui/EmptyState';
+import BudgetCard from '@/components/budgets/BudgetCard';
+import BudgetModal from '@/components/budgets/BudgetModal';
+import { useData } from '@/contexts/DataContext';
+import { saveBudget, updateBudget, deleteBudget } from '@/services/storage';
+import { calcBudgetUtilization } from '@/utils/calculations';
+import { formatMoney } from '@/utils/formatCurrency';
 import { format } from 'date-fns';
 
 export default function BudgetsPage() {

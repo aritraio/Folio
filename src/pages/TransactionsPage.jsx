@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
-import Button from '../components/ui/Button';
-import TransactionFilters from '../components/transactions/TransactionFilters';
-import TransactionTable from '../components/transactions/TransactionTable';
-import TransactionModal from '../components/transactions/TransactionModal';
-import { useData } from '../contexts/DataContext';
-import { saveTransaction, updateTransaction, deleteTransaction } from '../services/storage';
-import { formatMoney } from '../utils/formatCurrency';
-import { isThisMonth } from '../utils/dateUtils';
-import { DEFAULT_CATEGORIES } from '../constants/finance';
+import Button from '@/components/ui/Button';
+import TransactionFilters from '@/components/transactions/TransactionFilters';
+import TransactionTable from '@/components/transactions/TransactionTable';
+import TransactionModal from '@/components/transactions/TransactionModal';
+import { useData } from '@/contexts/DataContext';
+import { saveTransaction, updateTransaction, deleteTransaction } from '@/services/storage';
+import { formatMoney } from '@/utils/formatCurrency';
+import { isThisMonth } from '@/utils/dateUtils';
+import { DEFAULT_CATEGORIES } from '@/constants/finance';
 
 const PAGE_SIZE = 15;
 

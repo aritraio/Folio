@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { lessons } from '../data/lessons';
-import { useData } from '../contexts/DataContext';
-import { getPlanning, completeLesson } from '../services/planning';
-import { PageHeading, Panel } from '../components/ui/WorkspaceUI';
+import { lessons } from '@/data/lessons';
+import { useData } from '@/contexts/DataContext';
+import { getPlanning, completeLesson } from '@/services/planning';
+import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
 export default function LearnPage() {
   useData();
   const [params, setParams] = useSearchParams(),

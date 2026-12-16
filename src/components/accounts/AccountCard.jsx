@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Landmark, CreditCard, Wallet, Pencil, Trash2, ArrowUpRight } from 'lucide-react';
-import { formatMoney } from '../../utils/formatCurrency';
-import { Progress } from '../ui/WorkspaceUI';
+import { formatMoney } from '@/utils/formatCurrency';
+import { Progress } from '@/components/ui/WorkspaceUI';
 export default function AccountCard({ account, onEdit, onDelete }) {
   const credit = account.type === 'credit',
     Icon = credit ? CreditCard : account.type === 'cash' ? Wallet : Landmark;

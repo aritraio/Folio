@@ -1,4 +1,6 @@
+import React from 'react';
 import '@testing-library/jest-dom/vitest';
+import { vi } from 'vitest';
 
 // jsdom in Vitest doesn't always expose localStorage on globalThis — polyfill it.
 if (typeof globalThis.localStorage === 'undefined') {
@@ -27,3 +29,22 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   };
 }
+
+// Provide non-zero container dimensions for Recharts ResponsiveContainer in jsdom.
+vi.mock('recharts', async (importOriginal) => {
+  const original = await importOriginal();
+  return {
+    ...original,
+    ResponsiveContainer: ({ children, width = 800, height = 300 }) =>
+      React.createElement(
+        'div',
+        {
+          style: {
+            width: typeof width === 'number' ? width : 800,
+            height: typeof height === 'number' ? height : 300,
+          },
+        },
+        React.isValidElement(children) ? React.cloneElement(children, { width: 800, height: 300 }) : children
+      ),
+  };
+});

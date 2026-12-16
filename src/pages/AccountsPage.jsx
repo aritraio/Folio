@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
-import Button from '../components/ui/Button';
-import ConfirmDialog from '../components/ui/ConfirmDialog';
-import Select from '../components/ui/Select';
-import AccountCard from '../components/accounts/AccountCard';
-import AccountModal from '../components/accounts/AccountModal';
-import { useData } from '../contexts/DataContext';
-import { saveAccount, updateAccount, deleteAccount, getAccountUsage } from '../services/storage';
-import { calcTotalAssets, calcTotalLiabilities } from '../utils/calculations';
-import { financialSummary } from '../utils/financeV2';
-import { formatMoney } from '../utils/formatCurrency';
+import Button from '@/components/ui/Button';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import Select from '@/components/ui/Select';
+import AccountCard from '@/components/accounts/AccountCard';
+import AccountModal from '@/components/accounts/AccountModal';
+import { useData } from '@/contexts/DataContext';
+import { saveAccount, updateAccount, deleteAccount, getAccountUsage } from '@/services/storage';
+import { calcTotalAssets, calcTotalLiabilities } from '@/utils/calculations';
+import { financialSummary } from '@/utils/financeV2';
+import { formatMoney } from '@/utils/formatCurrency';
 
 export default function AccountsPage() {
   const { accounts, investments, refresh } = useData();

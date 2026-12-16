@@ -1,21 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import Modal from '../ui/Modal';
-import Input from '../ui/Input';
-import Select from '../ui/Select';
-import Button from '../ui/Button';
-
-const DEFAULT_CATEGORIES = [
-  'Food & Dining',
-  'Shopping',
-  'Bills & Utilities',
-  'Entertainment',
-  'Transport',
-  'Healthcare',
-  'Travel',
-  'Education',
-  'Investment',
-  'Other',
-];
+import Modal from '@/components/ui/Modal';
+import Input from '@/components/ui/Input';
+import Select from '@/components/ui/Select';
+import Button from '@/components/ui/Button';
+import { EXPENSE_CATEGORIES } from '@/constants/finance';
 
 const INITIAL_STATE = {
   category: '',
@@ -39,7 +27,7 @@ export default function BudgetModal({ isOpen, onClose, budget, onSave, existingB
     }
   }, [isOpen, budget]);
 
-  const categoryOptions = DEFAULT_CATEGORIES.map((c) => ({ value: c, label: c }));
+  const categoryOptions = EXPENSE_CATEGORIES.map((c) => ({ value: c, label: c }));
 
   const validate = () => {
     const newErrors = {};

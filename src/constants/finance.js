@@ -1,5 +1,5 @@
 /**
- * Ledger — Shared domain constants.
+ * Folio — Shared domain constants.
  * Single source of truth for categories, account types, transaction types,
  * chart colors and currency config. Import from here instead of hardcoding.
  */
@@ -22,6 +22,10 @@ export const DEFAULT_CATEGORIES = Object.freeze([
   'Freelance',
   'Other',
 ]);
+
+export const EXPENSE_CATEGORIES = Object.freeze(
+  DEFAULT_CATEGORIES.filter((c) => c !== 'Salary' && c !== 'Freelance')
+);
 
 export const BUDGET_STATUSES = Object.freeze({
   NORMAL: 'normal',

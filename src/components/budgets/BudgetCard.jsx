@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Pencil, Trash2, AlertCircle } from 'lucide-react';
 import BudgetProgress from './BudgetProgress';
-import { formatINR, formatPercent } from '../../utils/formatCurrency';
-import ConfirmDialog from '../ui/ConfirmDialog';
+import { formatINR, formatPercent } from '@/utils/formatCurrency';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
 export default function BudgetCard({ budget, onEdit, onDelete }) {
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);

@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   UserRound,
 } from 'lucide-react';
-import { PageHeading } from '../components/ui/WorkspaceUI';
+import { PageHeading } from '@/components/ui/WorkspaceUI';
 const items = [
   ['/assistant', 'Your money assistant', 'Ask about spending, merchants and saving habits.', MessageCircle],
   ['/investments', 'Investments', 'Stocks, mutual funds and deposits in one simple view.', TrendingUp],
