@@ -19,7 +19,7 @@ import HoldingModal from '@/components/investments/HoldingModal';
  * InvestmentsPage — Portfolio tracker with summary, allocation, value chart, and holdings table.
  */
 export default function InvestmentsPage() {
-  const { investments: holdings, refresh } = useData();
+  const { investments: holdings, investmentSnapshots = [], refresh } = useData();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHolding, setEditingHolding] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState({ open: false, id: null });
@@ -107,7 +107,7 @@ export default function InvestmentsPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <AllocationChart holdings={holdings} />
-            <PortfolioValueChart totalCurrent={portfolio.totalCurrent} />
+            <PortfolioValueChart totalCurrent={portfolio.totalCurrent} snapshots={investmentSnapshots} />
           </div>
 
           <HoldingsTable holdings={holdings} onEdit={handleEditClick} onDelete={handleDeleteClick} />

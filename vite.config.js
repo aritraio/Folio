@@ -27,5 +27,21 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/__tests__/setup.js'],
     include: ['src/**/*.{test,spec}.{js,jsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: [
+        'src/**/*.test.*',
+        'src/__tests__/**',
+        'src/data/mockData.js',
+        'src/data/lessons.js',
+        'src/main.jsx',
+      ],
+      thresholds: {
+        lines: 60,
+        statements: 60,
+      },
+    },
   },
 });

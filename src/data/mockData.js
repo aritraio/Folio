@@ -1,5 +1,5 @@
 /**
- * Folio — Indian Student Demo Data Layer
+ * Folio — Synthetic Demo Data Layer (all names, emails, and institutions are fictional placeholders)
  *
  * Three authentic, believable Indian college student profiles:
  * 1. Sagnik — Computer Science & Tech (3rd Year, ₹11.5k/mo allowance+freelance, SBI Student Savings)
@@ -18,7 +18,7 @@ export const DEMO_PROFILES = {
       fullName: 'Sagnik Banerjee',
       tagline: 'Computer Science · 3rd Year',
       avatar: 'SB',
-      email: 'sagnik.dev@student.ac.in',
+      email: 'demo.sagnik@example.test',
       college: 'Bengal Engineering & Tech Institute',
       monthlyAllowance: 11500,
       description:
@@ -261,7 +261,7 @@ export const DEMO_PROFILES = {
     ],
     settings: {
       userName: 'Sagnik',
-      email: 'sagnik.dev@student.ac.in',
+      email: 'demo.sagnik@example.test',
       currency: 'INR',
       locale: 'en-IN',
       theme: 'dark',
@@ -775,7 +775,7 @@ export const DEMO_PROFILES = {
       fullName: 'Sourav Ghosh',
       tagline: 'Hostel Life & Campus · 2nd Year',
       avatar: 'SG',
-      email: 'sourav.campus@college.edu',
+      email: 'demo.sourav@example.test',
       college: 'City Science & Arts College',
       monthlyAllowance: 10200,
       description:
@@ -1000,7 +1000,7 @@ export const DEMO_PROFILES = {
     ],
     settings: {
       userName: 'Sourav',
-      email: 'sourav.campus@college.edu',
+      email: 'demo.sourav@example.test',
       currency: 'INR',
       locale: 'en-IN',
       theme: 'dark',
@@ -1425,7 +1425,7 @@ export const DEMO_PROFILES = {
       fullName: 'Ankita Sen',
       tagline: 'Design & Visual Arts · Final Year',
       avatar: 'AS',
-      email: 'ankita.creative@univ.ac.in',
+      email: 'demo.ankita@example.test',
       college: 'National School of Design & Media',
       monthlyAllowance: 12800,
       description:
@@ -1674,7 +1674,7 @@ export const DEMO_PROFILES = {
     ],
     settings: {
       userName: 'Ankita',
-      email: 'ankita.creative@univ.ac.in',
+      email: 'demo.ankita@example.test',
       currency: 'INR',
       locale: 'en-IN',
       theme: 'dark',

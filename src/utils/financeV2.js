@@ -1,22 +1,23 @@
 import { calcInvestmentReturn } from './calculations';
-export const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+import { roundMoney, addMoney, subMoney, sumMoney } from './money';
+export { roundMoney };
 export const localDate = (date = new Date()) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 export const currentMonth = () => localDate().slice(0, 7);
 export function financialSummary(accounts, investments) {
   // Investment account balances are aggregate valuations; holdings replace them when present.
-  const liquid = accounts
-    .filter((a) => !['credit', 'investment'].includes(a.type))
-    .reduce((s, a) => s + Number(a.balance || 0), 0);
-  const credit = accounts.filter((a) => a.type === 'credit').reduce((s, a) => s + Number(a.balance || 0), 0);
+  const liquid = sumMoney(
+    accounts.filter((a) => !['credit', 'investment'].includes(a.type)).map((a) => Number(a.balance || 0))
+  );
+  const credit = sumMoney(accounts.filter((a) => a.type === 'credit').map((a) => Number(a.balance || 0)));
   const portfolio = investments.length
     ? calcInvestmentReturn(investments).totalCurrent
-    : accounts.filter((a) => a.type === 'investment').reduce((s, a) => s + Number(a.balance || 0), 0);
+    : sumMoney(accounts.filter((a) => a.type === 'investment').map((a) => Number(a.balance || 0)));
   return {
     liquid: roundMoney(liquid),
     portfolio: roundMoney(portfolio),
     debt: Math.max(0, credit),
-    netWorth: roundMoney(liquid + portfolio - credit),
+    netWorth: subMoney(addMoney(liquid, portfolio), credit),
   };
 }
 export function spendingRows(transactions, month) {
@@ -26,12 +27,12 @@ export function spendingRows(transactions, month) {
 }
 export function monthTotals(transactions, month) {
   return {
-    income: roundMoney(
+    income: sumMoney(
       transactions
         .filter((t) => t.type === 'income' && (!month || t.date?.startsWith(month)))
-        .reduce((s, t) => s + t.amount, 0)
+        .map((t) => t.amount)
     ),
-    spending: roundMoney(spendingRows(transactions, month).reduce((s, t) => s + t.amount, 0)),
+    spending: sumMoney(spendingRows(transactions, month).map((t) => t.amount)),
   };
 }
 export function nextOccurrence(date, frequency) {

@@ -3,13 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Upload, ArrowLeftRight, CreditCard, CalendarDays, Sparkles } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { useData } from '@/contexts/DataContext';
-import { getPlanning } from '@/services/planning';
 import { PageHeading, Panel, Metric, Progress } from '@/components/ui/WorkspaceUI';
 import { currentMonth, financialSummary, monthTotals, spendingRows } from '@/utils/financeV2';
 import { formatMoney } from '@/utils/formatCurrency';
 import useChartTheme from '@/utils/useChartTheme';
 export default function DashboardPage() {
-  const { transactions, accounts, investments, budgets, settings } = useData(),
+  const { transactions, accounts, investments, budgets, settings, planning } = useData(),
     navigate = useNavigate(),
     chart = useChartTheme();
   const [month, setMonth] = useState(currentMonth());
@@ -20,7 +19,7 @@ export default function DashboardPage() {
     .reverse();
   const summary = financialSummary(accounts, investments),
     totals = monthTotals(transactions, month),
-    plan = getPlanning();
+    plan = planning || { goals: [], recurring: [], completedLessons: [] };
   const categories = Object.entries(
     spendingRows(transactions, month).reduce(
       (a, t) => ({ ...a, [t.category]: (a[t.category] || 0) + t.amount }),

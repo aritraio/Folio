@@ -39,12 +39,23 @@ export default function TransactionTable({ transactions, onEdit, onDelete, accou
 
   const SortIcon = ({ columnKey }) => {
     if (sortConfig.key !== columnKey)
-      return <ArrowUpDown className="w-3 h-3 text-[var(--color-text-tertiary)]" />;
+      return <ArrowUpDown className="w-3 h-3 text-[var(--color-text-tertiary)]" aria-hidden="true" />;
     return sortConfig.direction === 'asc' ? (
-      <ArrowUp className="w-3 h-3 text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)]" />
+      <ArrowUp
+        className="w-3 h-3 text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)]"
+        aria-hidden="true"
+      />
     ) : (
-      <ArrowDown className="w-3 h-3 text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)]" />
+      <ArrowDown
+        className="w-3 h-3 text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)]"
+        aria-hidden="true"
+      />
     );
+  };
+
+  const getAriaSort = (columnKey) => {
+    if (sortConfig.key !== columnKey) return 'none';
+    return sortConfig.direction === 'asc' ? 'ascending' : 'descending';
   };
 
   if (transactions.length === 0) {
@@ -60,9 +71,9 @@ export default function TransactionTable({ transactions, onEdit, onDelete, accou
 
   return (
     <div className="card overflow-hidden">
-      <div className="v-mobile-transactions">
+      <ul className="v-mobile-transactions list-none m-0 p-0" aria-label="Transactions">
         {sortedTransactions.map((tx) => (
-          <div className="v-transaction-mobile" key={tx.id}>
+          <li className="v-transaction-mobile" key={tx.id}>
             <div className="v-row">
               <strong className="text-sm">{tx.merchant || tx.description}</strong>
               <b>
@@ -75,16 +86,16 @@ export default function TransactionTable({ transactions, onEdit, onDelete, accou
               {tx.person ? ` · ${tx.person}` : ''}
             </p>
             <div className="v-actions mt-3">
-              <button className="v-text-link" onClick={() => onEdit(tx)}>
+              <button type="button" className="v-text-link" onClick={() => onEdit(tx)}>
                 Edit
               </button>
-              <button className="v-text-link" onClick={() => setPendingDelete(tx.id)}>
+              <button type="button" className="v-text-link" onClick={() => setPendingDelete(tx.id)}>
                 Delete
               </button>
             </div>
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
       <ConfirmDialog
         isOpen={!!pendingDelete}
         onClose={() => setPendingDelete(null)}
@@ -99,28 +110,40 @@ export default function TransactionTable({ transactions, onEdit, onDelete, accou
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-[var(--color-bg-tertiary)] dark:bg-[var(--color-bg-tertiary)] border-b border-[var(--color-border)] dark:border-[var(--color-border)] text-xs font-semibold text-[var(--color-text-tertiary)] uppercase tracking-wider font-mono">
-              <th
-                className="py-3 pl-4 pr-3 cursor-pointer hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-primary)] transition-colors"
-                onClick={() => handleSort('date')}
-              >
-                <div className="flex items-center gap-1.5">
+              <th scope="col" aria-sort={getAriaSort('date')} className="py-3 pl-4 pr-3">
+                <button
+                  type="button"
+                  onClick={() => handleSort('date')}
+                  aria-label="Sort by date"
+                  className="flex items-center gap-1.5 uppercase tracking-wider font-semibold hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)] rounded px-1 -ml-1 transition-colors"
+                >
                   Date
                   <SortIcon columnKey="date" />
-                </div>
+                </button>
               </th>
-              <th className="py-3 px-3">Description</th>
-              <th className="py-3 px-3">Category</th>
-              <th className="py-3 px-3">Account</th>
-              <th
-                className="py-3 px-3 text-right cursor-pointer hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-primary)] transition-colors"
-                onClick={() => handleSort('amount')}
-              >
-                <div className="flex items-center justify-end gap-1.5">
+              <th scope="col" className="py-3 px-3">
+                Description
+              </th>
+              <th scope="col" className="py-3 px-3">
+                Category
+              </th>
+              <th scope="col" className="py-3 px-3">
+                Account
+              </th>
+              <th scope="col" aria-sort={getAriaSort('amount')} className="py-3 px-3 text-right">
+                <button
+                  type="button"
+                  onClick={() => handleSort('amount')}
+                  aria-label="Sort by amount"
+                  className="inline-flex items-center justify-end gap-1.5 uppercase tracking-wider font-semibold hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)] rounded px-1 -mr-1 transition-colors"
+                >
                   Amount
                   <SortIcon columnKey="amount" />
-                </div>
+                </button>
               </th>
-              <th className="py-3 pl-3 pr-4 text-right">Actions</th>
+              <th scope="col" className="py-3 pl-3 pr-4 text-right">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody>

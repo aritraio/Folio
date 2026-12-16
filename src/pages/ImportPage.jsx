@@ -1,23 +1,22 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Upload, FileCheck2, ArrowRight, RotateCcw } from 'lucide-react';
+import { Upload, FileCheck2, ArrowRight, RotateCcw, BookmarkPlus } from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
 import { DEFAULT_CATEGORIES } from '@/constants/finance';
 import {
   parseStatement,
   duplicateCandidate,
   commitStatement,
-  getImports,
   undoStatement,
   validDate,
 } from '@/services/statements';
 import { localDate } from '@/utils/financeV2';
-import { generateId } from '@/services/storage';
+import { generateId, saveImportRule } from '@/services/storage';
 import { api } from '@/services/cloud';
 import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
 import { formatMoney } from '@/utils/formatCurrency';
 export default function ImportPage() {
-  const { accounts, transactions } = useData(),
+  const { accounts, transactions, imports = [], refresh } = useData(),
     [accountId, setAccount] = useState(''),
     [dateOrder, setDateOrder] = useState('DMY'),
     [rows, setRows] = useState(null),
@@ -28,6 +27,7 @@ export default function ImportPage() {
     [busy, setBusy] = useState(false),
     [consent, setConsent] = useState(false),
     [notice, setNotice] = useState('');
+  const abortRef = useRef(null);
   const selected = rows?.filter((r) => r.selected) || [],
     invalid = selected.some((r) => r.error || !r.category || (r.type === 'transfer' && !r.toAccountId));
   function update(index, patch) {
@@ -55,16 +55,24 @@ export default function ImportPage() {
     setBusy(true);
     try {
       if (!accountId) throw new Error('Choose an account first.');
+      if (file.size === 0) throw new Error('The selected file is empty.');
       if (file.size > 5 * 1024 * 1024) throw new Error('Files must be smaller than 5 MB.');
       let parsed;
       if (file.name.toLowerCase().endsWith('.csv')) parsed = parseStatement(await file.text(), dateOrder);
       else if (file.name.toLowerCase().endsWith('.pdf')) {
         if (!consent) throw new Error('PDF processing needs your consent below.');
         const bytes = new Uint8Array(await file.arrayBuffer());
+        const header = String.fromCharCode(...bytes.slice(0, 5));
+        if (header !== '%PDF-') {
+          throw new Error('Selected file does not appear to be a valid PDF.');
+        }
         let binary = '';
         for (const byte of bytes) binary += String.fromCharCode(byte);
+        const controller = new AbortController();
+        abortRef.current = controller;
         const result = await api('statement', {
           method: 'POST',
+          signal: controller.signal,
           body: JSON.stringify({ pdf: btoa(binary), consent: true }),
         });
         parsed = result.rows.map((r, i) => ({
@@ -84,9 +92,10 @@ export default function ImportPage() {
           selected: r.selected && !duplicateCandidate(r, accountId, transactions),
         }))
       );
-    } catch (e) {
-      setError(e.message);
+    } catch (err) {
+      setError(err.name === 'AbortError' ? 'Statement upload cancelled.' : err.message);
     } finally {
+      abortRef.current = null;
       setBusy(false);
       e.target.value = '';
     }
@@ -185,9 +194,14 @@ export default function ImportPage() {
                   className="sr-only"
                 />
               </label>
-              <button className="v-text-link" onClick={template}>
+              <button type="button" className="v-text-link" onClick={template}>
                 Download CSV template
               </button>
+              {busy && abortRef.current && (
+                <button type="button" className="v-button mt-2" onClick={() => abortRef.current?.abort()}>
+                  Cancel upload
+                </button>
+              )}
             </div>
             <label className="v-checkbox">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -285,6 +299,19 @@ export default function ImportPage() {
                           ))}
                         </select>
                       </label>
+                      {r.category && r.merchant && (
+                        <button
+                          type="button"
+                          className="v-text-link self-end text-xs"
+                          onClick={() => {
+                            saveImportRule({ pattern: r.merchant, category: r.category });
+                            setNotice(`Saved auto-category rule: "${r.merchant}" → ${r.category}`);
+                          }}
+                        >
+                          <BookmarkPlus size={13} aria-hidden="true" />
+                          Remember rule
+                        </button>
+                      )}
                       {r.type === 'transfer' && (
                         <label className="v-field">
                           Destination
@@ -331,10 +358,10 @@ export default function ImportPage() {
         )}
       </Panel>
       <Panel title="Import history">
-        {getImports().length ? (
-          getImports().map((j) => (
+        {imports.length ? (
+          imports.map((j) => (
             <div className="v-activity" key={j.id}>
-              <FileCheck2 size={20} />
+              <FileCheck2 size={20} aria-hidden="true" />
               <div>
                 <strong>{j.name}</strong>
                 <small>
@@ -348,6 +375,7 @@ export default function ImportPage() {
                   onClick={() => {
                     try {
                       undoStatement(j.id);
+                      refresh();
                       setNotice('Import undone.');
                       setError('');
                     } catch (e) {
@@ -355,7 +383,7 @@ export default function ImportPage() {
                     }
                   }}
                 >
-                  <RotateCcw size={14} />
+                  <RotateCcw size={14} aria-hidden="true" />
                   Undo
                 </button>
               )}

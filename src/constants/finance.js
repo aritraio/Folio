@@ -71,9 +71,9 @@ export const CURRENCIES = Object.freeze({
 
 export const SUPPORTED_CURRENCIES = Object.freeze(Object.keys(CURRENCIES));
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
-export const STORAGE_KEYS = Object.freeze({
+export const LEGACY_STORAGE_KEYS = Object.freeze({
   INITIALIZED: 'ledger_initialized',
   SCHEMA_VERSION: 'ledger_schema_version',
   ACTIVE_PROFILE: 'ledger_active_profile',
@@ -85,5 +85,21 @@ export const STORAGE_KEYS = Object.freeze({
   NETWORTH_HISTORY: 'ledger_networth_history',
 });
 
-export const DATA_UPDATED_EVENT = 'ledger_data_updated';
-export const SETTINGS_UPDATED_EVENT = 'ledger_settings_updated';
+export const STORAGE_KEYS = Object.freeze({
+  INITIALIZED: 'folio_initialized',
+  SCHEMA_VERSION: 'folio_schema_version',
+  ACTIVE_PROFILE: 'folio_active_profile',
+  TRANSACTIONS: 'folio_transactions',
+  ACCOUNTS: 'folio_accounts',
+  BUDGETS: 'folio_budgets',
+  INVESTMENTS: 'folio_investments',
+  SETTINGS: 'folio_settings',
+  NETWORTH_HISTORY: 'folio_networth_history',
+  INVESTMENT_SNAPSHOTS: 'folio_investment_snapshots',
+  IMPORT_RULES: 'folio_import_rules',
+  SYNC_META: 'folio_sync_meta',
+});
+
+export const DATA_UPDATED_EVENT = 'folio_data_updated';
+export const SETTINGS_UPDATED_EVENT = 'folio_settings_updated';
+export const STORAGE_ISSUE_EVENT = 'folio_storage_issue';

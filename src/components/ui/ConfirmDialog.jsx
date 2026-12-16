@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import Modal from './Modal';
 import Button from './Button';
@@ -18,12 +18,23 @@ export default function ConfirmDialog({
   loading = false,
   children,
 }) {
+  const titleId = useId();
+  const descId = useId();
+
   const handleConfirm = () => {
     onConfirm();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm" showClose={false}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="sm"
+      showClose={false}
+      role="alertdialog"
+      ariaLabelledBy={titleId}
+      ariaDescribedBy={descId}
+    >
       <div className="flex flex-col items-center text-center">
         {/* Warning Icon */}
         <div
@@ -37,6 +48,7 @@ export default function ConfirmDialog({
           `}
         >
           <AlertTriangle
+            aria-hidden="true"
             className={`w-6 h-6 ${
               variant === 'destructive'
                 ? 'text-[var(--color-negative)]'
@@ -46,12 +58,17 @@ export default function ConfirmDialog({
         </div>
 
         {/* Title */}
-        <h3 className="heading-sm text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)] mb-2">
+        <h3
+          id={titleId}
+          className="heading-sm text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)] mb-2"
+        >
           {title}
         </h3>
 
         {/* Message */}
-        <p className="body-sm max-w-xs mb-6">{message}</p>
+        <p id={descId} className="body-sm max-w-xs mb-6">
+          {message}
+        </p>
 
         {children}
 

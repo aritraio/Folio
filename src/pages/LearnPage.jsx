@@ -3,14 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { BookOpen, ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { lessons } from '@/data/lessons';
 import { useData } from '@/contexts/DataContext';
-import { getPlanning, completeLesson } from '@/services/planning';
+import { completeLesson } from '@/services/planning';
 import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
 export default function LearnPage() {
-  useData();
+  const { planning } = useData();
   const [params, setParams] = useSearchParams(),
     [answer, setAnswer] = useState(null);
   const selected = lessons.find((l) => l.id === params.get('lesson')),
-    done = getPlanning().completedLessons;
+    done = planning?.completedLessons || [];
   if (selected)
     return (
       <div className="v-stack v-reading">

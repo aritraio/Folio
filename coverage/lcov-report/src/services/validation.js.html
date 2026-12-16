@@ -1,0 +1,1583 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/services/validation.js</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../prettify.css" />
+    <link rel="stylesheet" href="../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    
+    <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
+        <h1><a href="../../index.html">All files</a> / <a href="index.html">src/services</a> validation.js</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">64.68% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>218/337</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">73.58% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>298/405</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">62.79% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>27/43</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">76.08% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>210/276</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line medium'></div>
+    
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-yes">10x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2064x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">708x</span>
+<span class="cline-any cline-yes">708x</span>
+<span class="cline-any cline-yes">708x</span>
+<span class="cline-any cline-yes">708x</span>
+<span class="cline-any cline-yes">708x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">705x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">707x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">131x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">91x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-yes">96x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">32x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">79x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">88x</span>
+<span class="cline-any cline-yes">79x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">78x</span>
+<span class="cline-any cline-yes">88x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">78x</span>
+<span class="cline-any cline-yes">78x</span>
+<span class="cline-any cline-yes">877x</span>
+<span class="cline-any cline-yes">877x</span>
+<span class="cline-any cline-yes">877x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">877x</span>
+<span class="cline-any cline-yes">877x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">23x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">22x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">7x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">8x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import {
+  TRANSACTION_TYPES,
+  ACCOUNT_TYPES,
+  DEFAULT_CATEGORIES,
+  SUPPORTED_CURRENCIES,
+} from '../constants/finance.js';
+&nbsp;
+export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+export const MAX_AMOUNT = 1_000_000_000;
+export const MAX_WORKSPACE_KEYS = 40;
+&nbsp;
+export const MAX_ENTITY_COUNTS = Object.freeze({
+  transactions: 100_000,
+  accounts: 1_000,
+  budgets: 1_000,
+  investments: 1_000,
+  netWorthHistory: 5_000,
+  imports: 1_000,
+  goals: 500,
+  recurring: 500,
+  investmentSnapshots: 5_000,
+  importRules: 500,
+});
+&nbsp;
+const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const ALLOWED_SNAPSHOT_PREFIXES = ['folio_', 'ledger_', 'planning_', 'imports_', 'backup_'];
+&nbsp;
+export class ValidationError extends Error {
+  constructor(message, details = []) {
+    super(message);
+    this.name = 'ValidationError';
+    this.code = 'VALIDATION_ERROR';
+    this.details = details;
+  }
+}
+&nbsp;
+export class BackupTooLargeError extends Error {
+  constructor(message = 'Backup file exceeds the 5 MB size limit.') {
+    super(message);
+    this.name = 'BackupTooLargeError';
+    this.code = 'BACKUP_TOO_LARGE';
+  }
+}
+&nbsp;
+export class StorageQuotaError extends Error {
+<span class="fstat-no" title="function not covered" >  co</span>nstructor(message = <span class="branch-0 cbranch-no" title="branch not covered" >'Storage is full. Export a backup, then delete old transactions to free space.')</span> {
+<span class="cstat-no" title="statement not covered" >    super(message);</span>
+<span class="cstat-no" title="statement not covered" >    this.name = 'StorageQuotaError';</span>
+<span class="cstat-no" title="statement not covered" >    this.code = 'STORAGE_QUOTA_EXCEEDED';</span>
+  }
+}
+&nbsp;
+export class StorageCorruptError extends Error {
+<span class="fstat-no" title="function not covered" >  co</span>nstructor(message = <span class="branch-0 cbranch-no" title="branch not covered" >'Stored data could not be read.',</span> key = <span class="branch-0 cbranch-no" title="branch not covered" >null)</span> {
+<span class="cstat-no" title="statement not covered" >    super(message);</span>
+<span class="cstat-no" title="statement not covered" >    this.name = 'StorageCorruptError';</span>
+<span class="cstat-no" title="statement not covered" >    this.code = 'STORAGE_CORRUPT';</span>
+<span class="cstat-no" title="statement not covered" >    this.key = key;</span>
+  }
+}
+&nbsp;
+export class WorkspaceConflictError extends Error {
+  constructor(message = 'Workspace was updated in another tab. Please review and retry.') {
+    super(message);
+    this.name = 'WorkspaceConflictError';
+    this.code = 'WORKSPACE_CONFLICT';
+  }
+}
+&nbsp;
+export function isPlainObject(v) {
+  return v !== null &amp;&amp; typeof v === 'object' &amp;&amp; !Array.isArray(v);
+}
+&nbsp;
+/**
+ * Validate strict YYYY-MM-DD (or ISO timestamp starting with valid YYYY-MM-DD) calendar date.
+ * Rejects impossible dates like 2026-02-31.
+ */
+export function isValidISODate(value) {
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof value !== 'string') <span class="cstat-no" title="statement not covered" >return false;</span>
+  const datePart = value.slice(0, 10);
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) <span class="cstat-no" title="statement not covered" >return false;</span>
+  const d = new Date(`${datePart}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) &amp;&amp; d.toISOString().slice(0, 10) === datePart;
+}
+&nbsp;
+export function validateTransaction(tx, { strict = true, accountIds = null } = {}) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(tx)) <span class="cstat-no" title="statement not covered" >return ['Transaction must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.id != null &amp;&amp; typeof tx.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Transaction.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!TRANSACTION_TYPES.includes(tx.type)) {
+<span class="cstat-no" title="statement not covered" >    errors.push(`Transaction.type must be one of ${TRANSACTION_TYPES.join(', ')}`);</span>
+  }
+  if (
+    typeof tx.amount !== 'number' ||
+    !Number.isFinite(tx.amount) ||
+    (strict ? tx.amount &lt;= 0 : <span class="branch-1 cbranch-no" title="branch not covered" >tx.amount &lt; 0)</span> ||
+    tx.amount &gt; MAX_AMOUNT
+  ) {
+    errors.push(`Transaction.amount must be a finite number ${strict ? '&gt; 0' : <span class="branch-1 cbranch-no" title="branch not covered" >'&gt;= 0'}</span> and &lt;= ${MAX_AMOUNT}`);
+  }
+  if (tx.merchant != null &amp;&amp; (typeof tx.merchant !== 'string' || tx.merchant.length &gt; 200)) {
+    errors.push('Transaction.merchant must be a string up to 200 characters');
+  }
+  if (tx.description != null &amp;&amp; (typeof tx.description !== 'string' || tx.description.length &gt; 200)) {
+    errors.push('Transaction.description must be a string up to 200 characters');
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.notes != null &amp;&amp; (typeof tx.notes !== 'string' || tx.notes.length &gt; 1000)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Transaction.notes must be a string up to 1000 characters');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.person != null &amp;&amp; (typeof tx.person !== 'string' || tx.person.length &gt; 80)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Transaction.person must be a string up to 80 characters');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.balanceImpact != null &amp;&amp; !['apply', 'history'].includes(tx.balanceImpact)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Transaction.balanceImpact must be apply or history');</span>
+  }
+  <span class="missing-if-branch" title="else path not taken" >E</span>if (strict) {
+    if (!tx.date || !isValidISODate(String(tx.date))) {
+      errors.push('Transaction.date must be a valid YYYY-MM-DD date');
+    }
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.type !== 'transfer' &amp;&amp; tx.category != null &amp;&amp; !DEFAULT_CATEGORIES.includes(tx.category)) {
+<span class="cstat-no" title="statement not covered" >      errors.push('Transaction.category must be a recognized category');</span>
+    }
+    if (!tx.accountId || typeof tx.accountId !== 'string') {
+      errors.push('Transaction.accountId is required');
+    } else if (accountIds &amp;&amp; !accountIds.has(tx.accountId)) {
+      errors.push(`Transaction.accountId (${tx.accountId}) does not exist`);
+    }
+    if (tx.type === 'transfer') {
+      if (!tx.toAccountId || typeof tx.toAccountId !== 'string') {
+        errors.push('Transfer requires toAccountId');
+      } else <span class="missing-if-branch" title="if path not taken" >I</span>if (tx.toAccountId === tx.accountId) {
+<span class="cstat-no" title="statement not covered" >        errors.push('Transfer destination must differ from source account');</span>
+      } else <span class="missing-if-branch" title="if path not taken" >I</span>if (accountIds &amp;&amp; !accountIds.has(tx.toAccountId)) {
+<span class="cstat-no" title="statement not covered" >        errors.push(`Transaction.toAccountId (${tx.toAccountId}) does not exist`);</span>
+      }
+    }
+  }
+  return errors;
+}
+&nbsp;
+export function validateAccount(acc) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(acc)) <span class="cstat-no" title="statement not covered" >return ['Account must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (acc.id != null &amp;&amp; typeof acc.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Account.id must be a string');</span>
+  if (!acc.name || typeof acc.name !== 'string' || !acc.name.trim() || acc.name.length &gt; 120) {
+    errors.push('Account.name is required (max 120 characters)');
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!acc.type || !ACCOUNT_TYPES.includes(acc.type)) {
+<span class="cstat-no" title="statement not covered" >    errors.push(`Account.type must be one of ${ACCOUNT_TYPES.join(', ')}`);</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (acc.balance != null &amp;&amp; (typeof acc.balance !== 'number' || !Number.isFinite(acc.balance))) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Account.balance must be a finite number');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (acc.bank != null &amp;&amp; (typeof acc.bank !== 'string' || acc.bank.length &gt; 120)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Account.bank must be a string up to 120 characters');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (acc.accountNumber != null &amp;&amp; (typeof acc.accountNumber !== 'string' || acc.accountNumber.length &gt; 60)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Account.accountNumber must be a string up to 60 characters');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateBudget(b) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(b)) <span class="cstat-no" title="statement not covered" >return ['Budget must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (b.id != null &amp;&amp; typeof b.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Budget.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!b.category || typeof b.category !== 'string' || !DEFAULT_CATEGORIES.includes(b.category)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Budget.category must be a recognized category');</span>
+  }
+  if (typeof b.limit !== 'number' || !Number.isFinite(b.limit) || b.limit &lt; 0 || b.limit &gt; MAX_AMOUNT) {
+    errors.push('Budget.limit must be a finite number &gt;= 0');
+  }
+  return errors;
+}
+&nbsp;
+export function validateInvestment(inv) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(inv)) <span class="cstat-no" title="statement not covered" >return ['Investment must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (inv.id != null &amp;&amp; typeof inv.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Investment.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!inv.name || typeof inv.name !== 'string' || !inv.name.trim() || inv.name.length &gt; 120) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Investment.name is required (max 120 characters)');</span>
+  }
+  for (const k of ['units', 'avgPrice', 'currentPrice']) {
+    if (inv[k] != null &amp;&amp; (typeof inv[k] !== 'number' || !Number.isFinite(inv[k]) || inv[k] &lt; 0)) {
+      errors.push(`Investment.${k} must be a finite number &gt;= 0`);
+    }
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (inv.symbol != null &amp;&amp; (<span class="branch-1 cbranch-no" title="branch not covered" >typeof inv.symbol !== 'string' </span>|| <span class="branch-2 cbranch-no" title="branch not covered" >inv.symbol.length &gt; 32)</span>) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Investment.symbol must be a string up to 32 characters');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateGoal(goal, { accountIds = null } = {}) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(goal)) <span class="cstat-no" title="statement not covered" >return ['Goal must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (goal.id != null &amp;&amp; typeof goal.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Goal.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!goal.name || typeof goal.name !== 'string' || !goal.name.trim() || goal.name.length &gt; 120) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Goal.name is required (max 120 characters)');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof goal.target !== 'number' || !Number.isFinite(goal.target) || goal.target &lt;= 0) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Goal.target must be a finite number &gt; 0');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (
+    typeof goal.allocated !== 'number' ||
+    !Number.isFinite(goal.allocated) ||
+    goal.allocated &lt; 0 ||
+    (Number.isFinite(goal.target) &amp;&amp; goal.allocated &gt; goal.target)
+  ) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Goal.allocated must be between 0 and target');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!goal.accountId || typeof goal.accountId !== 'string') {
+<span class="cstat-no" title="statement not covered" >    errors.push('Goal.accountId is required');</span>
+  } else <span class="missing-if-branch" title="if path not taken" >I</span>if (accountIds &amp;&amp; !accountIds.has(goal.accountId)) {
+<span class="cstat-no" title="statement not covered" >    errors.push(`Goal.accountId (${goal.accountId}) does not exist`);</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (goal.targetDate &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >!isValidISODate(String(goal.targetDate)))</span> {
+<span class="cstat-no" title="statement not covered" >    errors.push('Goal.targetDate must be a valid YYYY-MM-DD date');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateRecurring(item, { accountIds = null } = {}) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(item)) <span class="cstat-no" title="statement not covered" >return ['Recurring commitment must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (item.id != null &amp;&amp; typeof item.id !== 'string') <span class="cstat-no" title="statement not covered" >errors.push('Recurring.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!item.name || typeof item.name !== 'string' || !item.name.trim() || item.name.length &gt; 120) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Recurring.name is required (max 120 characters)');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof item.amount !== 'number' || !Number.isFinite(item.amount) || item.amount &lt;= 0) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Recurring.amount must be a finite number &gt; 0');</span>
+  }
+  if (!item.nextDue || !isValidISODate(String(item.nextDue))) {
+    errors.push('Recurring.nextDue must be a valid YYYY-MM-DD date');
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!['weekly', 'monthly', 'yearly'].includes(item.frequency)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Recurring.frequency must be weekly, monthly, or yearly');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (item.accountId &amp;&amp; accountIds &amp;&amp; !accountIds.has(item.accountId)) {
+<span class="cstat-no" title="statement not covered" >    errors.push(`Recurring.accountId (${item.accountId}) does not exist`);</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (item.category &amp;&amp; !DEFAULT_CATEGORIES.includes(item.category)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Recurring.category must be a recognized category');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validatePlanning(p, { accountIds = null } = {}) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (
+    !isPlainObject(p) ||
+    !Array.isArray(p.goals) ||
+    !Array.isArray(p.recurring) ||
+    !Array.isArray(p.completedLessons)
+  ) {
+<span class="cstat-no" title="statement not covered" >    return ['Invalid planning data'];</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (p.goals.length &gt; MAX_ENTITY_COUNTS.goals) <span class="cstat-no" title="statement not covered" >errors.push('Too many goals');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (p.recurring.length &gt; MAX_ENTITY_COUNTS.recurring) <span class="cstat-no" title="statement not covered" >errors.push('Too many recurring commitments');</span>
+  p.goals.forEach((g, i) =&gt; {
+    validateGoal(g, { accountIds }).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(`planning.goals[${i}]: ${e}`))</span>;
+  });
+  p.recurring.forEach(<span class="fstat-no" title="function not covered" >(r</span>, i) =&gt; {
+<span class="cstat-no" title="statement not covered" >    validateRecurring(r, { accountIds }).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(`planning.recurring[${i}]: ${e}`))</span>;</span>
+  });
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (p.completedLessons.some(<span class="fstat-no" title="function not covered" >(l</span>) =&gt; <span class="cstat-no" title="statement not covered" >typeof l !== 'string' || l.length &gt; 80)</span>) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Invalid lesson progress');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateImportJob(j) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(j)) <span class="cstat-no" title="statement not covered" >return ['Import job must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof j.id !== 'string' || !j.id) <span class="cstat-no" title="statement not covered" >errors.push('ImportJob.id must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!Array.isArray(j.items)) <span class="cstat-no" title="statement not covered" >errors.push('ImportJob.items must be an array');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof j.createdAt !== 'string' || !j.createdAt) <span class="cstat-no" title="statement not covered" >errors.push('ImportJob.createdAt must be a string');</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (j.status != null &amp;&amp; !['imported', 'undone'].includes(j.status)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('ImportJob.status must be imported or undone');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateSettings(s) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(s)) <span class="cstat-no" title="statement not covered" >return ['Settings must be an object'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (s.currency != null &amp;&amp; !SUPPORTED_CURRENCIES.includes(s.currency)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Unsupported currency in settings');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (s.theme != null &amp;&amp; !['light', 'dark', 'system'].includes(s.theme)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Unsupported theme in settings');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (s.userName != null &amp;&amp; (typeof s.userName !== 'string' || s.userName.length &gt; 80)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Settings.userName must be a string up to 80 characters');</span>
+  }
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (s.email != null &amp;&amp; (typeof s.email !== 'string' || s.email.length &gt; 120)) {
+<span class="cstat-no" title="statement not covered" >    errors.push('Settings.email must be a string up to 120 characters');</span>
+  }
+  return errors;
+}
+&nbsp;
+export function validateImportRules(rules) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!Array.isArray(rules)) <span class="cstat-no" title="statement not covered" >return ['importRules must be an array'];</span>
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (rules.length &gt; MAX_ENTITY_COUNTS.importRules) <span class="cstat-no" title="statement not covered" >return ['Too many import rules'];</span>
+  rules.forEach((rule, i) =&gt; {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (
+      !isPlainObject(rule) ||
+      typeof rule.pattern !== 'string' ||
+      !rule.pattern.trim() ||
+      rule.pattern.length &gt; 120 ||
+      !DEFAULT_CATEGORIES.includes(rule.category)
+    ) {
+<span class="cstat-no" title="statement not covered" >      errors.push(`importRules[${i}] is invalid`);</span>
+    }
+  });
+  return errors;
+}
+&nbsp;
+export function validateByteLimit(jsonString, maxBytes = MAX_BACKUP_BYTES) {
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof jsonString !== 'string') <span class="cstat-no" title="statement not covered" >return;</span>
+  const bytes =
+    typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(jsonString).length : <span class="branch-1 cbranch-no" title="branch not covered" >jsonString.length * 2;</span>
+  if (bytes &gt; maxBytes) {
+    throw new BackupTooLargeError(
+      `Backup is ${(bytes / (1024 * 1024)).toFixed(1)} MB; maximum allowed is ${(maxBytes / (1024 * 1024)).toFixed(0)} MB.`
+    );
+  }
+}
+&nbsp;
+/**
+ * Validate a full backup payload before overwriting anything.
+ * @returns {{ ok: boolean, errors: string[] }}
+ */
+export function validateBackup(data) {
+  const errors = [];
+  if (!isPlainObject(data)) return { ok: false, errors: ['Backup must be a JSON object'] };
+&nbsp;
+  const accountIds = Array.isArray(data.accounts)
+    ? new Set(data.accounts.filter((a) =&gt; isPlainObject(a) &amp;&amp; typeof a.id === 'string').map((a) =&gt; a.id))
+    : null;
+&nbsp;
+  const checkArray = (key, validator, opts = {}) =&gt; {
+    if (data[key] === undefined) return;
+    if (!Array.isArray(data[key])) {
+      errors.push(`${key} must be an array`);
+      return;
+    }
+    const maxLen = MAX_ENTITY_COUNTS[key] || <span class="branch-1 cbranch-no" title="branch not covered" >10_000;</span>
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (data[key].length &gt; maxLen) {
+<span class="cstat-no" title="statement not covered" >      errors.push(`${key} exceeds maximum allowed count (${maxLen})`);</span>
+<span class="cstat-no" title="statement not covered" >      return;</span>
+    }
+    const seenIds = new Set();
+    data[key].forEach((item, i) =&gt; {
+      <span class="missing-if-branch" title="else path not taken" >E</span>if (isPlainObject(item) &amp;&amp; typeof item.id === 'string') {
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (seenIds.has(item.id)) <span class="cstat-no" title="statement not covered" >errors.push(`${key}[${i}]: duplicate id ${item.id}`);</span>
+        seenIds.add(item.id);
+      }
+      const itemErrors = validator(item, opts);
+      itemErrors.forEach((e) =&gt; errors.push(`${key}[${i}]: ${e}`));
+    });
+  };
+&nbsp;
+  checkArray('accounts', validateAccount);
+  checkArray('transactions', validateTransaction, { strict: true, accountIds });
+  checkArray('budgets', validateBudget);
+  checkArray('investments', validateInvestment);
+&nbsp;
+  if (data.netWorthHistory !== undefined) {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (!Array.isArray(data.netWorthHistory)) <span class="cstat-no" title="statement not covered" >errors.push('netWorthHistory must be an array');</span>
+    else <span class="missing-if-branch" title="if path not taken" >I</span>if (data.netWorthHistory.length &gt; MAX_ENTITY_COUNTS.netWorthHistory) {
+<span class="cstat-no" title="statement not covered" >      errors.push('netWorthHistory exceeds maximum count');</span>
+    }
+  }
+  if (data.settings !== undefined) {
+    validateSettings(data.settings).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(e))</span>;
+  }
+  if (data.planning !== undefined) {
+    validatePlanning(data.planning, { accountIds }).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(e))</span>;
+  }
+  if (data.imports !== undefined) {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (!Array.isArray(data.imports)) <span class="cstat-no" title="statement not covered" >errors.push('imports must be an array');</span>
+    else <span class="missing-if-branch" title="if path not taken" >I</span>if (data.imports.length &gt; MAX_ENTITY_COUNTS.imports) <span class="cstat-no" title="statement not covered" >errors.push('imports exceeds maximum count');</span>
+    else {
+      data.imports.forEach(<span class="fstat-no" title="function not covered" >(j</span>, i) =&gt; {
+<span class="cstat-no" title="statement not covered" >        validateImportJob(j).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(`imports[${i}]: ${e}`))</span>;</span>
+      });
+    }
+  }
+  if (data.investmentSnapshots !== undefined) {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (!Array.isArray(data.investmentSnapshots)) <span class="cstat-no" title="statement not covered" >errors.push('investmentSnapshots must be an array');</span>
+  }
+  if (data.importRules !== undefined) {
+    validateImportRules(data.importRules).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(e))</span>;
+  }
+  return { ok: errors.length === 0, errors };
+}
+&nbsp;
+/**
+ * Validate a raw key-&gt;string workspace snapshot (from cloud restore or workspace blob).
+ * Rejects prototype-pollution keys, disallowed prefixes, excessive keys, or invalid inner JSON.
+ * @returns {{ ok: boolean, errors: string[] }}
+ */
+export function validateWorkspaceSnapshot(snapshot, { allowProfiles = false } = {}) {
+  const errors = [];
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (!isPlainObject(snapshot)) <span class="cstat-no" title="statement not covered" >return { ok: false, errors: ['Workspace snapshot must be an object'] };</span>
+&nbsp;
+  const entries = Object.entries(snapshot);
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (entries.length &gt; MAX_WORKSPACE_KEYS) {
+<span class="cstat-no" title="statement not covered" >    return { ok: false, errors: [`Workspace snapshot exceeds ${MAX_WORKSPACE_KEYS} keys`] };</span>
+  }
+&nbsp;
+  for (const [key, value] of entries) {
+    if (PROTOTYPE_KEYS.has(key)) {
+      errors.push(`Disallowed key: ${key}`);
+      continue;
+    }
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (key === '__meta') {
+<span class="cstat-no" title="statement not covered" >      if (!isPlainObject(value)) <span class="cstat-no" title="statement not covered" >errors.push('__meta must be an object');</span></span>
+<span class="cstat-no" title="statement not covered" >      continue;</span>
+    }
+    if (!ALLOWED_SNAPSHOT_PREFIXES.some((p) =&gt; key.startsWith(p))) {
+      errors.push(`Unsupported workspace key: ${key}`);
+      continue;
+    }
+    if (!allowProfiles &amp;&amp; /^(ledger|folio)_profile_/.test(key)) {
+      errors.push(`Profile snapshot key not allowed: ${key}`);
+      continue;
+    }
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (typeof value !== 'string') {
+<span class="cstat-no" title="statement not covered" >      errors.push(`Workspace value for ${key} must be a string`);</span>
+    }
+  }
+  if (errors.length) return { ok: false, errors };
+&nbsp;
+  const pickParsed = (newKey, oldKey, fallback) =&gt; {
+    const raw = snapshot[newKey] ?? snapshot[oldKey];
+    if (raw == null) return undefined;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      errors.push(`Invalid JSON in ${newKey}`);
+      return fallback;
+    }
+  };
+&nbsp;
+  const backupShape = {};
+  const accounts = pickParsed('folio_accounts', 'ledger_accounts');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (accounts !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.accounts = accounts;</span>
+  const transactions = pickParsed('folio_transactions', 'ledger_transactions');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (transactions !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.transactions = transactions;</span>
+  const budgets = pickParsed('folio_budgets', 'ledger_budgets');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (budgets !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.budgets = budgets;</span>
+  const investments = pickParsed('folio_investments', 'ledger_investments');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (investments !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.investments = investments;</span>
+  const netWorthHistory = pickParsed('folio_networth_history', 'ledger_networth_history');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (netWorthHistory !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.netWorthHistory = netWorthHistory;</span>
+  const settings = pickParsed('folio_settings', 'ledger_settings');
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (settings !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.settings = settings;</span>
+  const investmentSnapshots = pickParsed('folio_investment_snapshots', null);
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (investmentSnapshots !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.investmentSnapshots = investmentSnapshots;</span>
+  const importRules = pickParsed('folio_import_rules', null);
+  <span class="missing-if-branch" title="if path not taken" >I</span>if (importRules !== undefined) <span class="cstat-no" title="statement not covered" >backupShape.importRules = importRules;</span>
+&nbsp;
+  <span class="missing-if-branch" title="else path not taken" >E</span>if (errors.length) return { ok: false, errors };
+&nbsp;
+  const backupCheck = <span class="cstat-no" title="statement not covered" >validateBackup(backupShape);</span>
+<span class="cstat-no" title="statement not covered" >  if (!backupCheck.ok) <span class="cstat-no" title="statement not covered" >errors.push(...backupCheck.errors);</span></span>
+&nbsp;
+  const accountIds = <span class="cstat-no" title="statement not covered" >Array.isArray(accounts)</span>
+    ? new Set(accounts.filter(<span class="fstat-no" title="function not covered" >(a</span>) =&gt; <span class="cstat-no" title="statement not covered" >isPlainObject(a) &amp;&amp; typeof a.id === 'string')</span>.map(<span class="fstat-no" title="function not covered" >(a</span>) =&gt; <span class="cstat-no" title="statement not covered" >a.id)</span>)
+    : null;
+&nbsp;
+  for (const [key, value] of entries) {
+<span class="cstat-no" title="statement not covered" >    if (key.startsWith('planning_')) {</span>
+<span class="cstat-no" title="statement not covered" >      try {</span>
+        const parsed = <span class="cstat-no" title="statement not covered" >JSON.parse(value);</span>
+<span class="cstat-no" title="statement not covered" >        validatePlanning(parsed, { accountIds }).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(`${key}: ${e}`))</span>;</span>
+      } catch {
+<span class="cstat-no" title="statement not covered" >        errors.push(`Invalid JSON in ${key}`);</span>
+      }
+    } else <span class="cstat-no" title="statement not covered" >if (key.startsWith('imports_')) {</span>
+<span class="cstat-no" title="statement not covered" >      try {</span>
+        const parsed = <span class="cstat-no" title="statement not covered" >JSON.parse(value);</span>
+<span class="cstat-no" title="statement not covered" >        if (!Array.isArray(parsed)) <span class="cstat-no" title="statement not covered" >errors.push(`${key} must be an array`);</span></span>
+        else <span class="cstat-no" title="statement not covered" >if (parsed.length &gt; MAX_ENTITY_COUNTS.imports) <span class="cstat-no" title="statement not covered" >errors.push(`${key} exceeds max count`);</span></span>
+        else <span class="cstat-no" title="statement not covered" >parsed.forEach(<span class="fstat-no" title="function not covered" >(j</span>, i) =&gt; <span class="cstat-no" title="statement not covered" >validateImportJob(j).forEach(<span class="fstat-no" title="function not covered" >(e</span>) =&gt; <span class="cstat-no" title="statement not covered" >errors.push(`${key}[${i}]: ${e}`))</span>)</span>;</span>
+      } catch {
+<span class="cstat-no" title="statement not covered" >        errors.push(`Invalid JSON in ${key}`);</span>
+      }
+    }
+  }
+&nbsp;
+<span class="cstat-no" title="statement not covered" >  return { ok: errors.length === 0, errors };</span>
+}
+&nbsp;</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-16T19:53:00.344Z
+            </div>
+        <script src="../../prettify.js"></script>
+        <script src="../../sorter.js"></script>
+        <script src="../../block-navigation.js"></script>
+        <script src="../../tooltip.js"></script>
+        <script src="../../init.js"></script>
+    </body>
+</html>
+    

@@ -50,14 +50,14 @@ export default function BudgetCard({ budget, onEdit, onDelete }) {
               className="p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] dark:hover:text-[var(--color-text-primary)] dark:hover:bg-[var(--color-bg-tertiary)] rounded transition-colors"
               aria-label="Edit budget"
             >
-              <Pencil className="w-4 h-4" />
+              <Pencil className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               onClick={handleDelete}
               className="p-1.5 text-[var(--color-text-tertiary)] hover:text-[var(--color-negative)] hover:bg-[rgba(255,107,107,0.12)] rounded transition-colors"
               aria-label="Delete budget"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -85,7 +85,13 @@ export default function BudgetCard({ budget, onEdit, onDelete }) {
             </div>
           </div>
 
-          <BudgetProgress percentage={percentage} status={status} />
+          <BudgetProgress
+            percentage={percentage}
+            status={status}
+            category={category}
+            spent={spent}
+            limit={limit}
+          />
         </div>
       </div>
 
@@ -99,7 +105,7 @@ export default function BudgetCard({ budget, onEdit, onDelete }) {
           onDelete(budget.id);
           setShowConfirmDelete(false);
         }}
-        onCancel={() => setShowConfirmDelete(false)}
+        onClose={() => setShowConfirmDelete(false)}
         variant="destructive"
       />
     </>

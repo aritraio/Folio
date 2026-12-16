@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus, Download } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import TransactionFilters from '@/components/transactions/TransactionFilters';
 import TransactionTable from '@/components/transactions/TransactionTable';
 import TransactionModal from '@/components/transactions/TransactionModal';
 import { useData } from '@/contexts/DataContext';
-import { saveTransaction, updateTransaction, deleteTransaction } from '@/services/storage';
+import { useToast } from '@/contexts/ToastContext';
+import { saveTransaction, updateTransaction, deleteTransaction, downloadTextFile } from '@/services/storage';
+import { exportTransactionsCSV } from '@/services/statements';
 import { formatMoney } from '@/utils/formatCurrency';
 import { isThisMonth } from '@/utils/dateUtils';
 import { DEFAULT_CATEGORIES } from '@/constants/finance';
@@ -15,6 +17,7 @@ const PAGE_SIZE = 15;
 
 export default function TransactionsPage() {
   const { transactions, accounts, refresh } = useData();
+  const { showToast } = useToast();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] = useState(null);
   const [page, setPage] = useState(1);
@@ -118,21 +121,34 @@ export default function TransactionsPage() {
   };
 
   const handleDeleteClick = (id) => {
-    deleteTransaction(id);
-    refresh();
+    try {
+      deleteTransaction(id);
+      refresh();
+      showToast({ type: 'success', message: 'Transaction deleted and balance reverted.' });
+    } catch (err) {
+      showToast({ type: 'error', message: err.message || 'Could not delete transaction.' });
+    }
   };
 
   const handleSaveTransaction = (data) => {
-    try {
-      if (editingTransaction) {
-        updateTransaction({ ...data, id: editingTransaction.id });
-      } else {
-        saveTransaction(data);
-      }
-      refresh();
-    } catch (error) {
-      throw error;
+    if (editingTransaction) {
+      updateTransaction({ ...data, id: editingTransaction.id });
+      showToast({ type: 'success', message: 'Transaction updated.' });
+    } else {
+      saveTransaction(data);
+      showToast({ type: 'success', message: 'Transaction added.' });
     }
+    refresh();
+  };
+
+  const handleExportCSV = ({ shareSafe = false } = {}) => {
+    const csv = exportTransactionsCSV(filteredTransactions, accounts, { shareSafe });
+    const name = `folio_transactions${shareSafe ? '_redacted' : ''}_${new Date().toISOString().split('T')[0]}.csv`;
+    downloadTextFile(csv, name, 'text/csv');
+    showToast({
+      type: 'success',
+      message: `Exported ${filteredTransactions.length} transactions (${name}).`,
+    });
   };
 
   return (
@@ -144,9 +160,18 @@ export default function TransactionsPage() {
             Transactions
           </h1>
         </div>
-        <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={handleAddClick}>
-          Add Transaction
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            icon={<Download className="w-4 h-4" />}
+            onClick={() => handleExportCSV({ shareSafe: false })}
+          >
+            Export CSV
+          </Button>
+          <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={handleAddClick}>
+            Add Transaction
+          </Button>
+        </div>
       </div>
 
       <TransactionFilters

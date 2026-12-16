@@ -4,6 +4,7 @@ import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import { EXPENSE_CATEGORIES } from '@/constants/finance';
+import { getCurrencySymbol } from '@/utils/formatCurrency';
 
 const INITIAL_STATE = {
   category: '',
@@ -81,7 +82,7 @@ export default function BudgetModal({ isOpen, onClose, budget, onSave, existingB
           min="0"
           step="0.01"
           placeholder="0.00"
-          icon={<span className="text-sm">₹</span>}
+          icon={<span className="text-sm">{getCurrencySymbol()}</span>}
           value={formData.limit}
           onChange={(e) => setFormData({ ...formData, limit: e.target.value })}
           error={errors.limit}

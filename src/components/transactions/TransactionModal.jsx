@@ -47,6 +47,7 @@ export default function TransactionModal({
           toAccountId: transaction.toAccountId || '',
           date: transaction.date ? format(toDate(transaction.date), 'yyyy-MM-dd') : TODAY_STR(),
           notes: transaction.notes || '',
+          person: transaction.person || '',
         });
       } else {
         setFormData({ ...INITIAL_STATE, date: TODAY_STR() });
@@ -89,6 +90,9 @@ export default function TransactionModal({
     }
     if (formData.notes && formData.notes.length > 500) {
       newErrors.notes = 'Keep notes under 500 characters';
+    }
+    if (formData.person && formData.person.trim().length > 80) {
+      newErrors.person = 'Keep person name under 80 characters';
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -165,7 +169,15 @@ export default function TransactionModal({
                   ? 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] dark:bg-[var(--color-bg-secondary)] dark:text-[var(--color-text-primary)]'
                   : 'text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] dark:hover:text-[var(--color-text-primary)]'
               }`}
-              onClick={() => setFormData({ ...formData, type: t })}
+              onClick={() => {
+                setErrors({});
+                setFormData((prev) => ({
+                  ...prev,
+                  type: t,
+                  toAccountId:
+                    t === 'transfer' && prev.toAccountId !== prev.accountId ? prev.toAccountId : '',
+                }));
+              }}
             >
               {t}
             </button>
@@ -209,6 +221,7 @@ export default function TransactionModal({
           maxLength={80}
           value={formData.person || ''}
           onChange={(e) => setFormData({ ...formData, person: e.target.value })}
+          error={errors.person}
         />
         <Input
           label="Merchant / Description"

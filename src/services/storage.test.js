@@ -91,8 +91,9 @@ describe('transactions + balances', () => {
   });
 
   it('generates unique ids', () => {
-    const a = saveTransaction({ type: 'expense', amount: 1, accountId: 'x', date: '2026-09-01' });
-    const b = saveTransaction({ type: 'expense', amount: 1, accountId: 'x', date: '2026-09-01' });
+    const acc = saveAccount({ name: 'X', type: 'savings', balance: 100 });
+    const a = saveTransaction({ type: 'expense', amount: 1, accountId: acc.id, date: '2026-09-01' });
+    const b = saveTransaction({ type: 'expense', amount: 1, accountId: acc.id, date: '2026-09-01' });
     expect(a.id).not.toBe(b.id);
   });
 });
