@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback, useId } from 'react';
 import { X } from 'lucide-react';
+
+let activeScrollLocks = 0;
+let previousBodyOverflow = '';
 
 /**
  * Modal — Terminal overlay. Surface #141414, 1px #262626, sharp 6px.
@@ -10,12 +13,19 @@ export default function Modal({
   title,
   size = 'md',
   showClose = true,
+  role = 'dialog',
+  ariaLabelledBy,
+  ariaDescribedBy,
   children,
   className = '',
 }) {
   const overlayRef = useRef(null);
   const contentRef = useRef(null);
   const previousActiveRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const generatedTitleId = useId();
+  const titleId = ariaLabelledBy || (title ? generatedTitleId : undefined);
 
   const sizes = {
     sm: 'max-w-sm',
@@ -37,7 +47,7 @@ export default function Modal({
     (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
         return;
       }
       if (e.key === 'Tab') {
@@ -57,7 +67,7 @@ export default function Modal({
         }
       }
     },
-    [onClose, getFocusable]
+    [getFocusable]
   );
 
   useEffect(() => {
@@ -65,17 +75,25 @@ export default function Modal({
 
     previousActiveRef.current = document.activeElement;
     document.addEventListener('keydown', handleKeyDown, true);
-    document.body.style.overflow = 'hidden';
 
-    const timer = setTimeout(() => {
+    if (activeScrollLocks === 0) {
+      previousBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    activeScrollLocks += 1;
+
+    const rafId = requestAnimationFrame(() => {
       const focusable = getFocusable();
       if (focusable?.length) focusable[0].focus();
-    }, 50);
+    });
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
-      document.body.style.overflow = '';
-      clearTimeout(timer);
+      activeScrollLocks = Math.max(0, activeScrollLocks - 1);
+      if (activeScrollLocks === 0) {
+        document.body.style.overflow = previousBodyOverflow;
+      }
+      cancelAnimationFrame(rafId);
       if (previousActiveRef.current && previousActiveRef.current.focus) {
         previousActiveRef.current.focus();
       }
@@ -84,7 +102,7 @@ export default function Modal({
 
   const handleBackdropClick = (e) => {
     if (e.target === overlayRef.current) {
-      onClose();
+      onCloseRef.current?.();
     }
   };
 
@@ -108,15 +126,16 @@ export default function Modal({
           max-md:rounded-t-md max-md:rounded-b-none max-md:max-h-[95vh] max-md:animate-slide-up motion-reduce:animate-none
           ${className}
         `}
-        role="dialog"
+        role={role}
         aria-modal="true"
-        aria-labelledby={title ? 'modal-title' : undefined}
+        aria-labelledby={titleId}
+        aria-describedby={ariaDescribedBy || undefined}
       >
         {(title || showClose) && (
           <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-[var(--color-border)] dark:border-[var(--color-border)]">
             {title && (
               <h2
-                id="modal-title"
+                id={titleId}
                 className="heading-sm text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)]"
               >
                 {title}
@@ -124,7 +143,8 @@ export default function Modal({
             )}
             {showClose && (
               <button
-                onClick={onClose}
+                type="button"
+                onClick={() => onCloseRef.current?.()}
                 className="
                   p-1.5 rounded
                   text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]

@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, ArrowRight, X } from 'lucide-react';
-import { useData } from '@/contexts/DataContext';
-import { formatMoney } from '@/utils/formatCurrency';
+import { useData, useMoney } from '@/contexts/DataContext';
 import { formatDate } from '@/utils/dateUtils';
 
 function useDebouncedValue(value, delay = 150) {
@@ -19,27 +18,36 @@ export default function GlobalSearch({ isOpen, onClose }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
   const inputRef = useRef(null);
+  const previousActiveRef = useRef(null);
   const { transactions, accounts, budgets, investments } = useData();
+  const { formatMoney } = useMoney();
 
   const debouncedQuery = useDebouncedValue(query, 150);
+
+  const accountNameById = useMemo(
+    () => new Map(accounts.map((a) => [a.id, (a.name || '').toLowerCase()])),
+    [accounts]
+  );
 
   const results = useMemo(() => {
     const q = debouncedQuery.trim().toLowerCase();
     if (!q) return { transactions: [], accounts: [], budgets: [], investments: [] };
 
-    const txMatches = transactions
-      .filter((t) => {
-        const acc = accounts.find((a) => a.id === t.accountId);
-        return (
-          t.merchant?.toLowerCase().includes(q) ||
-          t.description?.toLowerCase().includes(q) ||
-          t.category?.toLowerCase().includes(q) ||
-          t.notes?.toLowerCase().includes(q) ||
-          acc?.name.toLowerCase().includes(q)
-        );
-      })
-      .slice(0, 6)
-      .map((t) => ({ kind: 'transaction', id: t.id, data: t }));
+    const txMatches = [];
+    for (const t of transactions) {
+      const accName = accountNameById.get(t.accountId) || '';
+      if (
+        t.merchant?.toLowerCase().includes(q) ||
+        t.description?.toLowerCase().includes(q) ||
+        t.category?.toLowerCase().includes(q) ||
+        t.person?.toLowerCase().includes(q) ||
+        t.notes?.toLowerCase().includes(q) ||
+        accName.includes(q)
+      ) {
+        txMatches.push({ kind: 'transaction', id: t.id, data: t });
+        if (txMatches.length >= 6) break;
+      }
+    }
 
     const accMatches = accounts
       .filter((a) => a.name?.toLowerCase().includes(q))
@@ -62,7 +70,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
       budgets: budMatches,
       investments: invMatches,
     };
-  }, [debouncedQuery, transactions, accounts, budgets, investments]);
+  }, [debouncedQuery, transactions, accounts, budgets, investments, accountNameById]);
 
   const flatResults = useMemo(
     () => [...results.transactions, ...results.accounts, ...results.budgets, ...results.investments],
@@ -70,41 +78,26 @@ export default function GlobalSearch({ isOpen, onClose }) {
   );
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return undefined;
+    previousActiveRef.current = document.activeElement;
+    setQuery('');
+    setSelectedIndex(0);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const rafId = requestAnimationFrame(() => inputRef.current?.focus());
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.body.style.overflow = prevOverflow;
+      if (previousActiveRef.current && previousActiveRef.current.focus) {
+        previousActiveRef.current.focus();
+      }
+    };
   }, [isOpen]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [debouncedQuery]);
-
-  const handleKeyDown = (e) => {
-    if (e.key === 'Escape') {
-      onClose();
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIndex((prev) => (flatResults.length ? (prev + 1) % flatResults.length : 0));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex((prev) =>
-        flatResults.length ? (prev - 1 + flatResults.length) % flatResults.length : 0
-      );
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (flatResults[selectedIndex]) {
-        handleSelect(flatResults[selectedIndex]);
-      } else if (query.trim()) {
-        navigate(`/transactions?search=${encodeURIComponent(query.trim())}`);
-        onClose();
-      }
-    }
-  };
 
   const handleSelect = (item) => {
     if (item.kind === 'transaction') {
@@ -121,10 +114,40 @@ export default function GlobalSearch({ isOpen, onClose }) {
     onClose();
   };
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSelectedIndex((prev) => (flatResults.length ? (prev + 1) % flatResults.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSelectedIndex((prev) =>
+        flatResults.length ? (prev - 1 + flatResults.length) % flatResults.length : 0
+      );
+    } else if (e.key === 'Home' && flatResults.length) {
+      e.preventDefault();
+      setSelectedIndex(0);
+    } else if (e.key === 'End' && flatResults.length) {
+      e.preventDefault();
+      setSelectedIndex(flatResults.length - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (flatResults[selectedIndex]) {
+        handleSelect(flatResults[selectedIndex]);
+      } else if (query.trim()) {
+        navigate(`/transactions?search=${encodeURIComponent(query.trim())}`);
+        onClose();
+      }
+    }
+  };
+
   if (!isOpen) return null;
 
   const hasQuery = query.trim().length > 0;
   const hasResults = flatResults.length > 0;
+  const activeOptionId = hasResults ? `search-option-${selectedIndex}` : undefined;
 
   return (
     <div
@@ -146,6 +169,8 @@ export default function GlobalSearch({ isOpen, onClose }) {
             role="combobox"
             aria-expanded={hasResults}
             aria-controls="global-search-results"
+            aria-activedescendant={activeOptionId}
+            aria-autocomplete="list"
             aria-label="Search transactions, accounts, budgets, investments"
             className="w-full bg-transparent border-0 py-4 px-3 text-lg text-[var(--color-text-primary)] dark:text-[var(--color-text-primary)] placeholder-[#8E9192] focus:outline-none focus:ring-0"
             placeholder="Search transactions, accounts, budgets…"
@@ -158,19 +183,33 @@ export default function GlobalSearch({ isOpen, onClose }) {
           />
           {query && (
             <button
+              type="button"
               onClick={() => {
                 setQuery('');
-                setTimeout(() => inputRef.current?.focus(), 10);
+                requestAnimationFrame(() => inputRef.current?.focus());
               }}
               aria-label="Clear search"
               className="p-1.5 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] dark:hover:text-[var(--color-text-primary)] dark:hover:bg-[var(--color-bg-tertiary)] transition-colors"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto" id="global-search-results" role="listbox">
+        <div className="sr-only" aria-live="polite">
+          {hasQuery
+            ? hasResults
+              ? `${flatResults.length} search results available.`
+              : `No results found for ${query}.`
+            : ''}
+        </div>
+
+        <div
+          className="max-h-[60vh] overflow-y-auto"
+          id="global-search-results"
+          role="listbox"
+          aria-label="Search results"
+        >
           {hasQuery && !hasResults ? (
             <div className="px-6 py-12 text-center text-[var(--color-text-tertiary)]">
               <p>No results found for &ldquo;{query}&rdquo;</p>
@@ -178,9 +217,16 @@ export default function GlobalSearch({ isOpen, onClose }) {
           ) : (
             <ul className="py-2">
               {flatResults.map((item, idx) => (
-                <li key={`${item.kind}-${item.id}`} role="option" aria-selected={idx === selectedIndex}>
+                <li
+                  key={`${item.kind}-${item.id}`}
+                  id={`search-option-${idx}`}
+                  role="option"
+                  aria-selected={idx === selectedIndex}
+                >
                   {item.kind === 'transaction' ? (
                     <button
+                      type="button"
+                      tabIndex={-1}
                       className={`w-full text-left px-4 py-3 flex items-center justify-between group transition-colors ${
                         idx === selectedIndex
                           ? 'bg-[var(--color-bg-tertiary)] dark:bg-[var(--color-bg-tertiary)]'
@@ -192,6 +238,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                       <div className="flex items-center gap-3 overflow-hidden">
                         <div
                           className="w-2 h-2 rounded-full shrink-0"
+                          aria-hidden="true"
                           style={{
                             background:
                               item.data.type === 'expense'
@@ -226,6 +273,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                           {formatMoney(item.data.amount)}
                         </span>
                         <ArrowRight
+                          aria-hidden="true"
                           className={`w-4 h-4 transition-colors ${
                             idx === selectedIndex
                               ? 'text-[var(--color-text-tertiary)]'
@@ -236,6 +284,8 @@ export default function GlobalSearch({ isOpen, onClose }) {
                     </button>
                   ) : (
                     <button
+                      type="button"
+                      tabIndex={-1}
                       className={`w-full text-left px-4 py-3 flex items-center justify-between group transition-colors ${
                         idx === selectedIndex
                           ? 'bg-[var(--color-bg-tertiary)] dark:bg-[var(--color-bg-tertiary)]'
@@ -256,7 +306,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
                               : item.data.name}
                         </div>
                       </div>
-                      <ArrowRight className="w-4 h-4 text-[var(--color-text-tertiary)]" />
+                      <ArrowRight className="w-4 h-4 text-[var(--color-text-tertiary)]" aria-hidden="true" />
                     </button>
                   )}
                 </li>
@@ -264,6 +314,7 @@ export default function GlobalSearch({ isOpen, onClose }) {
               {hasQuery && hasResults && (
                 <li className="px-4 py-2 border-t border-[var(--color-border)] dark:border-[var(--color-border)] mt-2">
                   <button
+                    type="button"
                     onClick={() => {
                       navigate(`/transactions?search=${encodeURIComponent(query.trim())}`);
                       onClose();

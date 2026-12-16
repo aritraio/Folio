@@ -4,9 +4,9 @@
 
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=node.js)](.nvmrc)
 [![React](https://img.shields.io/badge/React-18.3-61dafb?style=flat-square&logo=react)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-5.4-646cff?style=flat-square&logo=vite)](https://vitejs.dev/)
+[![Vite](https://img.shields.io/badge/Vite-7.3-646cff?style=flat-square&logo=vite)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Tests-122%20Passed-22c55e?style=flat-square&logo=vitest)](vitest.config.js)
+[![Vitest](https://img.shields.io/badge/Tests-155%20Passed-22c55e?style=flat-square&logo=vitest)](vite.config.js)
 [![ESLint](https://img.shields.io/badge/ESLint-0%20Warnings-4b32c3?style=flat-square&logo=eslint)](eslint.config.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square)](LICENSE)
 
@@ -14,11 +14,11 @@
 
 ## Highlights
 
-- **Local-First by Default**: All financial records live in a single namespaced `localStorage` envelope (`folio_v2_workspace:local`) with staged/atomic commits. Works completely offline with no required backend or tracking.
-- **Editorial & Accessible UI**: Responsive desktop sidebar and mobile bottom navigation, light/dark/system themes, tabular monetary figures, skip links, `⌘K` / `Ctrl+K` global command search, and amount-hiding privacy toggle.
+- **Local-First by Default**: All financial records live in a single namespaced `localStorage` envelope (`folio_v2_workspace:local`) with revision-checked atomic commits, minor-unit money precision, and strict schema validation. Works completely offline with self-hosted fonts and zero third-party telemetry.
+- **Editorial & Accessible UI**: Responsive desktop sidebar and mobile bottom navigation, light/dark/system themes, tabular monetary figures (preserving paise/cents), skip links, `⌘K` / `Ctrl+K` combobox search, keyboard-accessible table sorting, route focus management, and amount-hiding privacy toggle.
 - **Balance & Transfer Integrity**: Account balances update atomically with transaction creation, updates, and deletions. Transfers debit the source and credit the destination without inflating income or expense totals; accounts with transactions require reassignment before deletion.
-- **Route-Level Code Splitting**: All 14 route pages are lazy-loaded via `React.lazy` + `Suspense`, alongside Rollup manual chunks for `vendor`, `charts` (Recharts), and `dates` (`date-fns`).
-- **Optional Cloud & AI Boundary**: Supports optional email/password sign-in, compare-and-swap cloud snapshots, AI intent interpretation, and PDF statement extraction through a hardened Cloudflare Worker (`src/worker.js`) backed by Supabase and OpenAI (`store: false`, strict JSON Schema).
+- **Route-Level Code Splitting**: All 14 route pages are lazy-loaded via `React.lazy` + `Suspense`, alongside Rollup manual chunks for `vendor`, `charts` (Recharts), and `dates` (`date-fns`), keeping initial JS under 120 kB gzip.
+- **Optional Cloud & AI Boundary**: Supports optional email/password sign-in, compare-and-swap cloud snapshots (with optional AES-256-GCM passphrase encryption), AI intent interpretation, and PDF statement extraction through a hardened Cloudflare Worker (`src/worker.js`) backed by Supabase and OpenAI (`store: false`, strict JSON Schema).
 - **Android Wrapper Ready**: Pre-configured with Capacitor 8 (`capacitor.config.json`, `android/`) for local-mode Android builds.
 
 ---
@@ -69,8 +69,11 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 npm run dev            # Start Vite dev server with HMR
 npm run build          # Build production bundle to dist/
 npm run preview        # Preview production build locally
-npm test               # Run Vitest suite (8 files, 122 tests)
+npm test               # Run Vitest suite (15 files, 155 tests)
+npm run test:coverage  # Run Vitest with V8 coverage thresholds
 npm run test:watch     # Run Vitest in interactive watch mode
+npm run typecheck      # Run TypeScript checkJs verification
+npm run check:bundle   # Verify initial JS bundle budget (< 120 kB gz)
 npm run lint           # Run ESLint across src/
 npm run lint:fix       # Auto-fix ESLint issues
 npm run format         # Check Prettier formatting across src/, docs/, and README.md

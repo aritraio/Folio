@@ -1,8 +1,24 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Pencil, Trash2, SkipForward, Target, CalendarDays } from 'lucide-react';
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  SkipForward,
+  Target,
+  CalendarDays,
+  CheckCircle2,
+  AlertTriangle,
+} from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
-import { getPlanning, saveGoal, saveRecurring, removePlanItem } from '@/services/planning';
+import {
+  saveGoal,
+  saveRecurring,
+  removePlanItem,
+  getGoalAllocationStatus,
+  rebalanceGoalsForAccount,
+  postRecurring,
+} from '@/services/planning';
 import { nextOccurrence, localDate } from '@/utils/financeV2';
 import { formatMoney } from '@/utils/formatCurrency';
 import { PageHeading, Panel, Progress } from '@/components/ui/WorkspaceUI';
@@ -12,10 +28,12 @@ import Select from '@/components/ui/Select';
 import Button from '@/components/ui/Button';
 import BudgetsPage from './BudgetsPage';
 export default function PlanPage() {
-  const { accounts } = useData(),
+  const { accounts, planning, refresh } = useData(),
     [params, setParams] = useSearchParams(),
     tab = params.get('tab') || 'goals',
-    data = getPlanning();
+    data = planning || { goals: [], recurring: [], completedLessons: [] };
+  const allocationStatus = getGoalAllocationStatus(accounts, data.goals);
+  const overAllocatedMap = new Map(allocationStatus.overAllocatedAccounts.map((o) => [o.accountId, o]));
   const [form, setForm] = useState(null),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
@@ -76,43 +94,73 @@ export default function PlanPage() {
         <BudgetsPage />
       ) : tab === 'goals' ? (
         <>
-          <div className="v-grid v-equal">
-            {data.goals.map((g) => (
-              <Panel key={g.id}>
-                <div className="v-row">
-                  <Target size={23} />
-                  <span className="v-tag">{Math.round((g.allocated / g.target) * 100)}% funded</span>
-                </div>
-                <h2 className="mt-5">{g.name}</h2>
-                <p className="v-large-money">{formatMoney(g.allocated)}</p>
-                <p className="v-muted">
-                  of {formatMoney(g.target)}
-                  {g.targetDate ? ` · by ${g.targetDate}` : ''}
-                </p>
-                <Progress value={(g.allocated / g.target) * 100} label={`${g.name} funded`} />
-                <small className="v-caption">
-                  Allocated from {accounts.find((a) => a.id === g.accountId)?.name || 'removed account'}
-                </small>
-                <div className="v-actions mt-5">
+          {allocationStatus.hasOverAllocation && (
+            <div role="alert" className="v-error flex flex-wrap items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <AlertTriangle size={16} aria-hidden="true" />
+                One or more accounts have goal allocations exceeding their current balance.
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {allocationStatus.overAllocatedAccounts.map((o) => (
                   <Button
+                    key={o.accountId}
+                    size="sm"
                     variant="secondary"
-                    size="sm"
-                    onClick={() => open({ ...g, kind: 'goals' })}
-                    icon={<Pencil size={14} />}
+                    onClick={() => {
+                      rebalanceGoalsForAccount(o.accountId);
+                      refresh();
+                      setNotice(`Rebalanced goals for ${o.accountName}.`);
+                    }}
                   >
-                    Edit
+                    Rebalance {o.accountName}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removePlanItem('goals', g.id)}
-                    icon={<Trash2 size={14} />}
-                  >
-                    Remove goal
-                  </Button>
-                </div>
-              </Panel>
-            ))}
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="v-grid v-equal">
+            {data.goals.map((g) => {
+              const over = overAllocatedMap.get(g.accountId);
+              return (
+                <Panel key={g.id}>
+                  <div className="v-row">
+                    <Target size={23} aria-hidden="true" />
+                    <div className="flex items-center gap-2">
+                      {over && <span className="v-tag text-[var(--color-negative)]">Needs review</span>}
+                      <span className="v-tag">{Math.round((g.allocated / g.target) * 100)}% funded</span>
+                    </div>
+                  </div>
+                  <h2 className="mt-5">{g.name}</h2>
+                  <p className="v-large-money">{formatMoney(g.allocated)}</p>
+                  <p className="v-muted">
+                    of {formatMoney(g.target)}
+                    {g.targetDate ? ` · by ${g.targetDate}` : ''}
+                  </p>
+                  <Progress value={(g.allocated / g.target) * 100} label={`${g.name} funded`} />
+                  <small className="v-caption">
+                    Allocated from {accounts.find((a) => a.id === g.accountId)?.name || 'removed account'}
+                  </small>
+                  <div className="v-actions mt-5">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => open({ ...g, kind: 'goals' })}
+                      icon={<Pencil size={14} />}
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removePlanItem('goals', g.id)}
+                      icon={<Trash2 size={14} />}
+                    >
+                      Remove goal
+                    </Button>
+                  </div>
+                </Panel>
+              );
+            })}
           </div>
           {!data.goals.length && (
             <Panel>
@@ -149,11 +197,28 @@ export default function PlanPage() {
                   <b>{formatMoney(r.amount)}</b>
                   <div className="v-actions">
                     <button
+                      type="button"
+                      className="v-icon-button"
+                      aria-label={`Post ${r.name} now`}
+                      title="Post payment as transaction and advance due date"
+                      onClick={() => {
+                        try {
+                          const res = postRecurring(r.id);
+                          refresh();
+                          setNotice(`Posted "${r.name}" to Activity. Next due ${res.nextDue}.`);
+                        } catch (err) {
+                          setError(err.message);
+                        }
+                      }}
+                    >
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                    </button>
+                    <button
                       className="v-icon-button"
                       aria-label={`Edit ${r.name}`}
                       onClick={() => open({ ...r, kind: 'upcoming' })}
                     >
-                      <Pencil size={16} />
+                      <Pencil size={16} aria-hidden="true" />
                     </button>
                     <button
                       className="v-icon-button"

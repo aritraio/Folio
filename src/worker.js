@@ -1,4 +1,28 @@
 import { DEFAULT_CATEGORIES } from './constants/finance.js';
+
+const AUTH_RATE_WINDOW_MS = 60_000;
+const AUTH_RATE_MAX = 15;
+const authBuckets = new Map();
+
+export function resetAuthRateLimits() {
+  authBuckets.clear();
+}
+
+function checkAuthRateLimit(request) {
+  const ip =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'unknown';
+  const now = Date.now();
+  const timestamps = (authBuckets.get(ip) || []).filter((ts) => now - ts < AUTH_RATE_WINDOW_MS);
+  if (timestamps.length >= AUTH_RATE_MAX) {
+    return false;
+  }
+  timestamps.push(now);
+  authBuckets.set(ip, timestamps);
+  return true;
+}
+
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -6,14 +30,19 @@ const json = (data, status = 200, extra = {}) =>
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Cross-Origin-Resource-Policy': 'same-origin',
       ...extra,
     },
   });
-const error = (message, status = 400) => {
+
+const error = (message, status = 400, headers = {}) => {
   const e = new Error(message);
   e.status = status;
+  e.headers = headers;
   throw e;
 };
+
 function cookies(request) {
   return Object.fromEntries(
     (request.headers.get('Cookie') || '')
@@ -25,23 +54,35 @@ function cookies(request) {
       })
   );
 }
+
 const cookie = (name, value, age) =>
   `${name}=${value}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=${age}`;
+
 async function authFetch(env, path, options = {}) {
   return fetch(`${env.SUPABASE_URL}/auth/v1/${path}`, {
     ...options,
     headers: { apikey: env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...options.headers },
   });
 }
+
 async function authenticate(request, env) {
   const token = cookies(request).folio_access;
   if (!token) error('Sign in to use cloud features.', 401);
   const r = await authFetch(env, 'user', { headers: { Authorization: `Bearer ${token}` } });
-  if (!r.ok) error('Your session expired. Sign in again.', 401);
+  if (!r.ok) {
+    error('Your session expired. Sign in again.', 401, {
+      'Set-Cookie': cookie('folio_access', '', 0),
+    });
+  }
   const user = await r.json();
-  if (typeof user.id !== 'string' || !user.id) error('Your session could not be verified.', 401);
+  if (typeof user?.id !== 'string' || !user.id) {
+    error('Your session could not be verified.', 401, {
+      'Set-Cookie': cookie('folio_access', '', 0),
+    });
+  }
   return { user, token };
 }
+
 async function db(env, token, path, options = {}) {
   const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
     ...options,
@@ -64,14 +105,15 @@ async function db(env, token, path, options = {}) {
   }
   return r.status === 204 ? null : r.json();
 }
+
 async function input(request, max = 20000) {
   const length = Number(request.headers.get('Content-Length') || 0);
   if (length > max) error('Request is too large.', 413);
   if (!request.headers.get('Content-Type')?.includes('application/json')) error('Use a JSON request.', 415);
   const reader = request.body?.getReader();
   if (!reader) error('Request body required.');
-  let size = 0,
-    parts = [];
+  let size = 0;
+  const parts = [];
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
@@ -88,20 +130,50 @@ async function input(request, max = 20000) {
     bytes.set(p, offset);
     offset += p.length;
   }
+  let parsed;
   try {
-    return JSON.parse(new TextDecoder().decode(bytes));
+    parsed = JSON.parse(new TextDecoder().decode(bytes));
   } catch {
     error('Invalid JSON.');
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    error('Invalid JSON object.');
+  }
+  return parsed;
 }
-async function model(env, input, schema, name, max = 1800) {
+
+const DISALLOWED_WORKSPACE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function validateWorkspacePayload(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    error('Invalid workspace snapshot.');
+  }
+  const entries = Object.entries(data);
+  if (entries.length > 40) {
+    error('Workspace snapshot has too many keys.');
+  }
+  for (const [key, value] of entries) {
+    if (
+      DISALLOWED_WORKSPACE_KEYS.has(key) ||
+      /^(ledger|folio)_profile_/.test(key) ||
+      key.startsWith('backup_pre_migration_') ||
+      !/^(folio_|ledger_|planning_|imports_)/.test(key) ||
+      typeof value !== 'string' ||
+      value.length > 3_800_000
+    ) {
+      error('Invalid workspace values.');
+    }
+  }
+}
+
+async function model(env, messages, schema, name, max = 1800) {
   const r = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: env.OPENAI_MODEL,
       store: false,
-      input,
+      input: messages,
       max_output_tokens: max,
       text: { format: { type: 'json_schema', name, strict: true, schema } },
     }),
@@ -117,6 +189,7 @@ async function model(env, input, schema, name, max = 1800) {
     error('The AI result was invalid. Nothing was saved.', 502);
   }
 }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -128,6 +201,7 @@ export default {
         error('This request must come from the Folio app.', 403);
       const configured = !!(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
         ai = !!(configured && env.OPENAI_API_KEY && env.OPENAI_MODEL);
+
       if (url.pathname === '/api/session' && request.method === 'GET') {
         if (!configured) return json({ configured: false, ai: false, user: null });
         try {
@@ -137,9 +211,16 @@ export default {
           return json({ configured: true, ai, user: null });
         }
       }
+
       if (!configured) error('Cloud services are not configured. Use local mode.', 503);
+
       if (url.pathname === '/api/auth/login' || url.pathname === '/api/auth/signup') {
         if (request.method !== 'POST') error('Method not allowed', 405);
+        if (!checkAuthRateLimit(request)) {
+          error('Too many authentication attempts. Please wait a minute and retry.', 429, {
+            'Retry-After': '60',
+          });
+        }
         const body = await input(request);
         if (
           typeof body.email !== 'string' ||
@@ -169,13 +250,16 @@ export default {
           );
         return response;
       }
+
       if (url.pathname === '/api/auth/logout' && request.method === 'POST') {
         const token = cookies(request).folio_access;
         if (token)
           await authFetch(env, 'logout', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
         return json({ ok: true }, 200, { 'Set-Cookie': cookie('folio_access', '', 0) });
       }
+
       const { user, token } = await authenticate(request, env);
+
       if (url.pathname === '/api/workspace') {
         if (request.method === 'GET') {
           const data = await db(
@@ -193,20 +277,10 @@ export default {
         }
         if (request.method === 'PUT') {
           const body = await input(request, 4000000);
-          if (
-            !Number.isInteger(body.revision) ||
-            body.revision < 0 ||
-            !body.data ||
-            typeof body.data !== 'object' ||
-            Array.isArray(body.data)
-          )
+          if (!Number.isInteger(body.revision) || body.revision < 0) {
             error('Invalid workspace snapshot.');
-          if (
-            Object.entries(body.data).some(
-              ([key, value]) => !key.match(/^(ledger_|planning_|imports_)/) || typeof value !== 'string'
-            )
-          )
-            error('Invalid workspace values.');
+          }
+          validateWorkspacePayload(body.data);
           const revision = await db(env, token, 'rpc/folio_save_workspace', {
             method: 'POST',
             body: JSON.stringify({ expected_revision: body.revision, payload: body.data }),
@@ -214,12 +288,14 @@ export default {
           return json({ revision });
         }
       }
+
       if (['/api/assistant', '/api/statement'].includes(url.pathname) && request.method === 'POST') {
         if (!ai) error('The AI service is not configured on this server.', 503);
         const body = await input(request, url.pathname.endsWith('statement') ? 7100000 : 20000);
         if (body.consent !== true) error('Processing consent is required.');
         const allowed = await db(env, token, 'rpc/folio_take_ai_quota', { method: 'POST', body: '{}' });
         if (allowed !== true) error('Daily AI limit reached. Try local mode or return tomorrow.', 429);
+
         if (url.pathname === '/api/assistant') {
           if (
             typeof body.question !== 'string' ||
@@ -262,6 +338,7 @@ export default {
             error('Invalid AI interpretation. Try rephrasing.', 502);
           return json({ intent });
         }
+
         if (
           typeof body.pdf !== 'string' ||
           body.pdf.length > 7000000 ||
@@ -340,7 +417,8 @@ export default {
     } catch (e) {
       return json(
         { error: e.status ? e.message : 'The service is temporarily unavailable. No records were saved.' },
-        e.status || 503
+        e.status || 503,
+        e.headers || {}
       );
     }
   },

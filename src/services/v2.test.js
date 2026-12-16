@@ -36,8 +36,10 @@ describe('V2 ledger and storage isolation', () => {
     expect(localStorage.getItem('ledger_transactions')).toBe('keep assignment');
   });
   it('rolls back transactions and accounts if the envelope commit fails', () => {
-    const original = localStorage.setItem;
-    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(function (key, value) {
+    const proto = Object.getPrototypeOf(localStorage);
+    const original = proto.setItem === Object.prototype.toString ? localStorage.setItem : proto.setItem;
+    const target = proto.setItem && proto !== Object.prototype ? proto : localStorage;
+    const spy = vi.spyOn(target, 'setItem').mockImplementation(function (key, value) {
       if (key.startsWith('folio_v2_workspace:')) throw new Error('quota');
       return original.call(this, key, value);
     });

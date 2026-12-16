@@ -1,6 +1,7 @@
 import { format, getDaysInMonth } from 'date-fns';
 import { getLastNMonths, toDate } from './dateUtils.js';
 import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLOR } from '../constants/finance.js';
+import { addMoney, subMoney, sumMoney, multiplyMoney, roundMoney } from './money.js';
 
 export { filterTransactionsByMonth };
 
@@ -31,14 +32,16 @@ function filterTransactionsByMonth(transactions = [], targetMonthKey = null) {
  * @returns {number}
  */
 export function calcTotalAssets(accounts = []) {
-  return accounts.reduce((total, acc) => {
-    const bal = Number(acc.balance) || 0;
-    if (acc.type === 'credit' && bal < 0) return total + Math.abs(bal);
-    if (acc.type !== 'credit' && bal > 0) {
-      return total + bal;
-    }
-    return total;
-  }, 0);
+  return roundMoney(
+    accounts.reduce((total, acc) => {
+      const bal = Number(acc.balance) || 0;
+      if (acc.type === 'credit' && bal < 0) return addMoney(total, Math.abs(bal));
+      if (acc.type !== 'credit' && bal > 0) {
+        return addMoney(total, bal);
+      }
+      return total;
+    }, 0)
+  );
 }
 
 /**
@@ -47,16 +50,18 @@ export function calcTotalAssets(accounts = []) {
  * @returns {number}
  */
 export function calcTotalLiabilities(accounts = []) {
-  return accounts.reduce((total, acc) => {
-    const bal = Number(acc.balance) || 0;
-    if (acc.type === 'credit') {
-      return total + Math.max(0, bal);
-    }
-    if (bal < 0) {
-      return total + Math.abs(bal);
-    }
-    return total;
-  }, 0);
+  return roundMoney(
+    accounts.reduce((total, acc) => {
+      const bal = Number(acc.balance) || 0;
+      if (acc.type === 'credit') {
+        return addMoney(total, Math.max(0, bal));
+      }
+      if (bal < 0) {
+        return addMoney(total, Math.abs(bal));
+      }
+      return total;
+    }, 0)
+  );
 }
 
 /**
@@ -66,7 +71,7 @@ export function calcTotalLiabilities(accounts = []) {
  * @returns {number}
  */
 export function calcNetWorth(accounts = []) {
-  return calcTotalAssets(accounts) - calcTotalLiabilities(accounts);
+  return subMoney(calcTotalAssets(accounts), calcTotalLiabilities(accounts));
 }
 
 /**
@@ -77,7 +82,7 @@ export function calcNetWorth(accounts = []) {
  */
 export function calcMonthlyIncome(transactions = [], targetMonthKey = null) {
   const filtered = filterTransactionsByMonth(transactions, targetMonthKey);
-  return filtered.filter((tx) => tx.type === 'income').reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+  return sumMoney(filtered.filter((tx) => tx.type === 'income').map((tx) => Number(tx.amount) || 0));
 }
 
 /**
@@ -88,9 +93,11 @@ export function calcMonthlyIncome(transactions = [], targetMonthKey = null) {
  */
 export function calcMonthlyExpenses(transactions = [], targetMonthKey = null) {
   const filtered = filterTransactionsByMonth(transactions, targetMonthKey);
-  return filtered
-    .filter((tx) => tx.type === 'expense' && tx.category !== 'Investment')
-    .reduce((sum, tx) => sum + Math.abs(Number(tx.amount) || 0), 0);
+  return sumMoney(
+    filtered
+      .filter((tx) => tx.type === 'expense' && tx.category !== 'Investment')
+      .map((tx) => Math.abs(Number(tx.amount) || 0))
+  );
 }
 
 /**
@@ -102,7 +109,7 @@ export function calcMonthlyExpenses(transactions = [], targetMonthKey = null) {
 export function calcMonthlySavings(transactions = [], targetMonthKey = null) {
   const income = calcMonthlyIncome(transactions, targetMonthKey);
   const expenses = calcMonthlyExpenses(transactions, targetMonthKey);
-  return income - expenses;
+  return subMoney(income, expenses);
 }
 
 /**
@@ -135,8 +142,8 @@ export function calcCategoryBreakdown(transactions = [], targetMonthKey = null) 
   expenseTxs.forEach((tx) => {
     const cat = tx.category || 'Other';
     const amount = Math.abs(Number(tx.amount) || 0);
-    totalsByCategory[cat] = (totalsByCategory[cat] || 0) + amount;
-    totalExpenses += amount;
+    totalsByCategory[cat] = addMoney(totalsByCategory[cat] || 0, amount);
+    totalExpenses = addMoney(totalExpenses, amount);
   });
 
   const categoryColors = CATEGORY_COLORS;
@@ -165,14 +172,14 @@ export function calcBudgetUtilization(budgets = [], transactions = [], targetMon
   const spentByCategory = {};
   expenses.forEach((tx) => {
     const cat = tx.category || 'Other';
-    spentByCategory[cat] = (spentByCategory[cat] || 0) + Math.abs(Number(tx.amount) || 0);
+    spentByCategory[cat] = addMoney(spentByCategory[cat] || 0, Math.abs(Number(tx.amount) || 0));
   });
 
   return budgets.map((b) => {
     const spent = spentByCategory[b.category] || 0;
-    const limit = Number(b.limit) || 0;
+    const limit = roundMoney(Number(b.limit) || 0);
     const percentage = limit > 0 ? (spent / limit) * 100 : 0;
-    const remaining = Math.max(0, limit - spent);
+    const remaining = Math.max(0, subMoney(limit, spent));
 
     let status = 'normal';
     if (percentage >= 100) status = 'exceeded';
@@ -222,16 +229,18 @@ export function calcInvestmentReturn(holdings = []) {
 
   holdings.forEach((h) => {
     const invested =
-      h.investedValue != null ? Number(h.investedValue) : (Number(h.units) || 0) * (Number(h.avgPrice) || 0);
+      h.investedValue != null
+        ? roundMoney(Number(h.investedValue))
+        : multiplyMoney(Number(h.avgPrice) || 0, Number(h.units) || 0);
     const current =
       h.currentValue != null
-        ? Number(h.currentValue)
-        : (Number(h.units) || 0) * (Number(h.currentPrice) || 0);
-    totalInvested += invested;
-    totalCurrent += current;
+        ? roundMoney(Number(h.currentValue))
+        : multiplyMoney(Number(h.currentPrice) || 0, Number(h.units) || 0);
+    totalInvested = addMoney(totalInvested, invested);
+    totalCurrent = addMoney(totalCurrent, current);
   });
 
-  const totalReturn = totalCurrent - totalInvested;
+  const totalReturn = subMoney(totalCurrent, totalInvested);
   const returnPercentage = totalInvested > 0 ? (totalReturn / totalInvested) * 100 : 0;
 
   return {

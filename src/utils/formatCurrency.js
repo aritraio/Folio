@@ -1,37 +1,69 @@
 import { workspace } from '@/services/workspace';
-import { CURRENCIES, STORAGE_KEYS } from '@/constants/finance';
+import { CURRENCIES, LEGACY_STORAGE_KEYS, STORAGE_KEYS } from '@/constants/finance';
+import { hasFractionalMinor } from './money';
 
 /**
  * Currency formatting utilities for Folio.
  * INR-first, currency-aware via settings (INR/USD/EUR).
+ * Caches Intl.NumberFormat instances and resolved settings to avoid tight-loop parsing.
  */
 
-function readSettingsCurrency() {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const raw = workspace.getItem(STORAGE_KEYS.SETTINGS);
-      if (raw) {
-        const s = JSON.parse(raw);
-        if (s && typeof s.currency === 'string' && CURRENCIES[s.currency]) return s.currency;
-      }
-    }
-  } catch {
-    /* ignore — fall back to INR */
+const formatterCache = new Map();
+let cachedSettingsRaw = undefined;
+let cachedSettingsParsed = { currency: 'INR', hideAmounts: false };
+
+function getFormatter(locale, fractionDigits) {
+  const key = `${locale}|${fractionDigits}`;
+  let fmt = formatterCache.get(key);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: fractionDigits,
+      minimumFractionDigits: fractionDigits,
+    });
+    formatterCache.set(key, fmt);
   }
-  return 'INR';
+  return fmt;
 }
 
-function amountsHidden() {
+export function setFormatterSettings(settings) {
+  if (!settings || typeof settings !== 'object') return;
+  cachedSettingsParsed = {
+    currency:
+      typeof settings.currency === 'string' && CURRENCIES[settings.currency] ? settings.currency : 'INR',
+    hideAmounts: !!settings.hideAmounts,
+  };
+  cachedSettingsRaw = null;
+}
+
+export function invalidateFormatterCache() {
+  cachedSettingsRaw = undefined;
+}
+
+function readCachedSettings() {
   try {
-    return !!JSON.parse(workspace.getItem(STORAGE_KEYS.SETTINGS) || '{}').hideAmounts;
+    if (typeof localStorage === 'undefined') return cachedSettingsParsed;
+    const raw = workspace.getItem(STORAGE_KEYS.SETTINGS) ?? workspace.getItem(LEGACY_STORAGE_KEYS.SETTINGS);
+    if (raw === cachedSettingsRaw) return cachedSettingsParsed;
+    if (!raw) {
+      cachedSettingsRaw = raw;
+      cachedSettingsParsed = { currency: 'INR', hideAmounts: false };
+      return cachedSettingsParsed;
+    }
+    const s = JSON.parse(raw);
+    cachedSettingsRaw = raw;
+    cachedSettingsParsed = {
+      currency: s && typeof s.currency === 'string' && CURRENCIES[s.currency] ? s.currency : 'INR',
+      hideAmounts: !!(s && s.hideAmounts),
+    };
+    return cachedSettingsParsed;
   } catch {
-    return false;
+    return cachedSettingsParsed;
   }
 }
 
 export function resolveCurrency(explicit) {
   if (explicit && CURRENCIES[explicit]) return explicit;
-  return readSettingsCurrency();
+  return readCachedSettings().currency;
 }
 
 export function getCurrencySymbol(currency) {
@@ -46,49 +78,50 @@ export function getCurrencyLocale(currency) {
 
 /**
  * Format a number as standard currency.
- * Example INR: 142500 -> "₹1,42,500"
- * Pass { currency: 'USD' } to override settings.
+ * Preserves paise/cents (2 decimals) automatically when amount has a fractional part,
+ * unless maximumFractionDigits is explicitly specified.
  */
 export function formatMoney(amount, options = {}) {
-  if (amountsHidden()) return '••••';
+  if (!options.ignorePrivacy && readCachedSettings().hideAmounts) return '••••';
   const currency = resolveCurrency(options.currency);
-  const { showSymbol = true, maximumFractionDigits = 0 } = options;
+  const { showSymbol = true } = options;
 
   if (amount === undefined || amount === null || Number.isNaN(Number(amount))) {
     return showSymbol ? `${CURRENCIES[currency].symbol}0` : '0';
   }
 
-  const locale = CURRENCIES[currency].locale;
-  const formatted = new Intl.NumberFormat(locale, {
-    maximumFractionDigits,
-    minimumFractionDigits: maximumFractionDigits,
-  }).format(Math.abs(Number(amount)));
+  const num = Number(amount);
+  const fractionDigits =
+    options.maximumFractionDigits !== undefined
+      ? options.maximumFractionDigits
+      : hasFractionalMinor(num)
+        ? 2
+        : 0;
 
-  const sign = Number(amount) < 0 ? '−' : '';
+  const locale = CURRENCIES[currency].locale;
+  const formatted = getFormatter(locale, fractionDigits).format(Math.abs(num));
+
+  const sign = num < 0 ? '−' : '';
   const symbol = showSymbol ? CURRENCIES[currency].symbol : '';
 
   return `${sign}${symbol}${formatted}`;
 }
 
 /**
- * Format a number as standard Indian Rupee (INR) currency.
- * Kept for backward compat — delegates to formatMoney.
- * Pass { currency: 'USD'|'EUR' } to honor settings/override.
+ * Format a number as standard currency (delegates to formatMoney for settings awareness).
  */
 export function formatINR(amount, options = {}) {
   if (options.currency) return formatMoney(amount, options);
-  // Default: honor user settings so the Settings currency switch works.
-  // Callers needing strict INR can pass { currency: 'INR' }.
   return formatMoney(amount, { ...options, currency: resolveCurrency() });
 }
 
 /**
  * Format large numbers compactly.
  * INR: 842350 -> "₹8.42L", 12500000 -> "₹1.25Cr", 45000 -> "₹45K"
- * USD/EUR: uses Intl compact notation ($1.2M, €842K).
+ * USD/EUR: uses K/M compact notation.
  */
 export function formatCompact(amount, options = {}) {
-  if (amountsHidden()) return '••••';
+  if (!options.ignorePrivacy && readCachedSettings().hideAmounts) return '••••';
   const currency = resolveCurrency(options.currency);
   if (amount === undefined || amount === null || Number.isNaN(Number(amount))) {
     return `${CURRENCIES[currency].symbol}0`;
@@ -112,7 +145,7 @@ export function formatCompact(amount, options = {}) {
       const inK = (absAmount / 1000).toFixed(1);
       return `${sign}${symbol}${parseFloat(inK)}K`;
     }
-    return formatMoney(amount, { currency });
+    return formatMoney(amount, { currency, maximumFractionDigits: 0 });
   }
 
   if (absAmount >= 1000000) {
@@ -121,12 +154,11 @@ export function formatCompact(amount, options = {}) {
   if (absAmount >= 1000) {
     return `${sign}${symbol}${parseFloat((absAmount / 1000).toFixed(1))}K`;
   }
-  return formatMoney(amount, { currency });
+  return formatMoney(amount, { currency, maximumFractionDigits: 0 });
 }
 
 /**
  * Format a number as percentage string with sign.
- * Example: 4.312 -> "+4.31%", -1.2 -> "-1.20%"
  */
 export function formatPercent(value, decimals = 2) {
   if (value === undefined || value === null || Number.isNaN(Number(value))) {
@@ -140,17 +172,17 @@ export function formatPercent(value, decimals = 2) {
 
 /**
  * Format monetary change with explicit prefix sign (+ or -).
- * Example: 34820 -> "+₹34,820", -2499 -> "−₹2,499"
  */
 export function formatChange(amount, options = {}) {
   const currency = resolveCurrency(options.currency);
   if (amount === undefined || amount === null || Number.isNaN(Number(amount))) {
     return `${CURRENCIES[currency].symbol}0`;
   }
+  if (readCachedSettings().hideAmounts && !options.ignorePrivacy) return '••••';
 
   if (Number(amount) === 0) return `${CURRENCIES[currency].symbol}0`;
 
   const sign = Number(amount) > 0 ? '+' : '−';
-  const formatted = formatMoney(Math.abs(Number(amount)), { currency });
+  const formatted = formatMoney(Math.abs(Number(amount)), { ...options, currency });
   return `${sign}${formatted}`;
 }

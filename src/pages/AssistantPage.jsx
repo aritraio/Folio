@@ -7,6 +7,12 @@ import { currentMonth } from '@/utils/financeV2';
 import { formatMoney } from '@/utils/formatCurrency';
 import { inferQuestion, answerQuestion } from '@/services/assistant';
 import { api, cloudStatus } from '@/services/cloud';
+import { lessons } from '@/data/lessons';
+
+const VALID_LESSON_IDS = new Set(lessons.map((l) => l.id));
+function isSafeInternalEvidencePath(path) {
+  return typeof path === 'string' && /^\/transactions(\?|$)/.test(path);
+}
 export default function AssistantPage() {
   const data = useData(),
     [question, setQuestion] = useState(''),
@@ -132,14 +138,15 @@ export default function AssistantPage() {
               {m.answer.income !== undefined && (
                 <p className="v-caption">Recorded income: {formatMoney(m.answer.income)}</p>
               )}
-              {m.answer.evidence && (
+              {m.answer.evidence && isSafeInternalEvidencePath(m.answer.evidence.path) && (
                 <Link to={m.answer.evidence.path} className="v-text-link">
-                  View matching activity ({m.answer.evidence.count})<ArrowUpRight size={14} />
+                  View matching activity ({m.answer.evidence.count})
+                  <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
               )}
-              {m.answer.lesson && (
+              {m.answer.lesson && VALID_LESSON_IDS.has(m.answer.lesson) && (
                 <Link to={`/learn?lesson=${m.answer.lesson}`} className="v-text-link">
-                  Read lesson and official references <ArrowUpRight size={14} />
+                  Read lesson and official references <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
               )}
             </Panel>

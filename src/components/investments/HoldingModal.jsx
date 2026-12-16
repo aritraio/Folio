@@ -189,7 +189,9 @@ export default function HoldingModal({ isOpen, onClose, holding, onSave }) {
                   <span
                     className={`mono font-bold font-mono tabular-nums ${isPos ? 'text-[var(--color-positive)] dark:text-[var(--color-positive)]' : 'text-[var(--color-negative)] dark:text-[var(--color-negative)]'}`}
                   >
-                    {isPos ? '+' : '−'}₹{Math.abs(ret).toLocaleString('en-IN')}
+                    {isPos ? '+' : '−'}
+                    {getCurrencySymbol()}
+                    {Math.abs(ret).toLocaleString('en-IN')}
                   </span>
                 </div>
               );

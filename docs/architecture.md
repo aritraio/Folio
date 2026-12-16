@@ -58,7 +58,7 @@ An optional same-origin Cloudflare Worker (`src/worker.js`) provides authenticat
 
 ```mermaid
 graph TD
-    App["App.jsx (React.lazy + Suspense)"] --> Router["React Router v6"]
+    App["App.jsx (React.lazy + Suspense)"] --> Router["React Router v7"]
     Router --> Layout["AppLayout.jsx"]
     Layout --> GlobalSearch["GlobalSearch.jsx (⌘K)"]
     Layout --> ScrollToTop["ScrollToTop.jsx"]
@@ -87,13 +87,13 @@ graph TD
 
 ## 3. State Management & Reactivity
 
-| Concern                    | Implementation                                                | Characteristics                                                                                                                                                                                                          |
-| :------------------------- | :------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Persisted Data**         | `DataContext.jsx` over `services/storage.js` & `workspace.js` | Single-key `localStorage` envelope (`folio_v2_workspace:local`) with staged/atomic commits (`atomic()`), custom event notifications (`DATA_UPDATED_EVENT`, `SETTINGS_UPDATED_EVENT`), and cross-tab `storage` listeners. |
-| **Active Theme**           | `ThemeProvider.jsx`                                           | Supports `light`, `dark`, and `system` modes. Toggles `.dark` on `<html>` and syncs via `SETTINGS_UPDATED_EVENT`.                                                                                                        |
-| **Route State**            | React Router v6 + `React.lazy`                                | All 14 route pages are lazy-loaded behind `<Suspense fallback={<PageLoader />}>` inside `AppLayout` to keep initial bundle size small.                                                                                   |
-| **Derived Financial Data** | `utils/calculations.js` & `utils/financeV2.js`                | Pure functions compute net worth, liquidity, cash flow, category breakdowns, and savings rates on the fly.                                                                                                               |
-| **Path Aliases**           | `vite.config.js` & `jsconfig.json`                            | `@/*` maps cleanly to `src/*` across pages, components, contexts, services, and tests (`src/worker.js` keeps relative imports for Wrangler bundling).                                                                    |
+| Concern                    | Implementation                                                | Characteristics                                                                                                                                                                                                                           |
+| :------------------------- | :------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Persisted Data**         | `DataContext.jsx` over `services/storage.js` & `workspace.js` | Single-key `localStorage` envelope (`folio_v2_workspace:local`) with cached single-pass reads (`readAllData()`), revision-checked atomic commits (`atomic()`), `BroadcastChannel` + `storage` cross-tab sync, and shared event constants. |
+| **Active Theme & Toasts**  | `ThemeProvider.jsx` & `ToastContext.jsx`                      | Supports `light`, `dark`, and `system` modes synced with `DataContext`, plus accessible `aria-live` toast notifications for storage errors and confirmations.                                                                             |
+| **Route State & Focus**    | React Router v7 + `React.lazy` + `ScrollToTop.jsx`            | All 14 route pages are lazy-loaded behind `<Suspense fallback={<PageLoader />}>` inside `AppLayout`; `ScrollToTop` updates `document.title` and moves focus to `#main-content` on SPA route changes.                                      |
+| **Derived Financial Data** | `utils/money.js`, `calculations.js`, `financeV2.js`           | Minor-unit integer arithmetic (`toMinor`/`fromMinor`/`addMoney`/`subMoney`) prevents float drift across balances, budgets, and analytics.                                                                                                 |
+| **Path Aliases**           | `vite.config.js` & `jsconfig.json`                            | `@/*` maps cleanly to `src/*` across pages, components, contexts, services, and tests (`src/worker.js` keeps relative imports for Wrangler bundling).                                                                                     |
 
 ---
 
