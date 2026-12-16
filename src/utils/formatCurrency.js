@@ -1,14 +1,15 @@
-import { workspace } from '../services/workspace';
+import { workspace } from '@/services/workspace';
+import { CURRENCIES, STORAGE_KEYS } from '@/constants/finance';
+
 /**
- * Currency formatting utilities for Ledger.
- * INR-first, but currency-aware via settings (INR/USD/EUR).
+ * Currency formatting utilities for Folio.
+ * INR-first, currency-aware via settings (INR/USD/EUR).
  */
-import { CURRENCIES } from '../constants/finance.js';
 
 function readSettingsCurrency() {
   try {
     if (typeof localStorage !== 'undefined') {
-      const raw = workspace.getItem('ledger_settings');
+      const raw = workspace.getItem(STORAGE_KEYS.SETTINGS);
       if (raw) {
         const s = JSON.parse(raw);
         if (s && typeof s.currency === 'string' && CURRENCIES[s.currency]) return s.currency;
@@ -22,7 +23,7 @@ function readSettingsCurrency() {
 
 function amountsHidden() {
   try {
-    return !!JSON.parse(workspace.getItem('ledger_settings') || '{}').hideAmounts;
+    return !!JSON.parse(workspace.getItem(STORAGE_KEYS.SETTINGS) || '{}').hideAmounts;
   } catch {
     return false;
   }

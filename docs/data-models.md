@@ -1,22 +1,27 @@
 # Data Models & Storage Specification
 
-> Comprehensive specification of Folio's client-side data layer, entity definitions, schema versioning, and validation rules.
+> Specification of Folio V2's workspace envelope, entity schemas, schema version, and backup rules.
 
 ---
 
-## 1. Storage Keys & Schema Versioning
+## 1. Workspace Envelope & Logical Keys
 
-Folio stores all data under the following key names in browser `localStorage`. Schema versioning guarantees safe forward migration:
+Folio V2 isolates all persisted state inside a single namespaced `localStorage` envelope (`folio_v2_workspace:local`) managed by `src/services/workspace.js` with staged/atomic commits (`atomic()`).
 
-| Key                       | Constant                        | Version | Description                                              |
-| :------------------------ | :------------------------------ | :------ | :------------------------------------------------------- |
-| `ledger_transactions`     | `STORAGE_KEYS.TRANSACTIONS`     | v2      | Array of user transactions (income, expense, transfer).  |
-| `ledger_accounts`         | `STORAGE_KEYS.ACCOUNTS`         | v2      | Array of user financial accounts (assets & liabilities). |
-| `ledger_budgets`          | `STORAGE_KEYS.BUDGETS`          | v2      | Array of category monthly budgets.                       |
-| `ledger_investments`      | `STORAGE_KEYS.INVESTMENTS`      | v2      | Array of portfolio holdings and asset positions.         |
-| `ledger_settings`         | `STORAGE_KEYS.SETTINGS`         | v2      | Object storing user preferences, profile, and currency.  |
-| `ledger_networth_history` | `STORAGE_KEYS.NETWORTH_HISTORY` | v2      | Array of historical month snapshots for trend analysis.  |
-| `ledger_schema_version`   | `STORAGE_KEYS.SCHEMA_VERSION`   | v2      | Integer (`2`) tracking active schema migration version.  |
+| Logical Key (inside envelope) | Constant / Pattern              | Description                                                                              |
+| :---------------------------- | :------------------------------ | :--------------------------------------------------------------------------------------- |
+| `ledger_initialized`          | `STORAGE_KEYS.INITIALIZED`      | Boolean string (`"true"`) marking workspace initialization.                              |
+| `ledger_schema_version`       | `STORAGE_KEYS.SCHEMA_VERSION`   | Schema version integer (`4`, defined by `SCHEMA_VERSION` in `src/constants/finance.js`). |
+| `ledger_active_profile`       | `STORAGE_KEYS.ACTIVE_PROFILE`   | Active demo profile ID (`sagnik`, `sourav`, or `ankita`).                                |
+| `ledger_transactions`         | `STORAGE_KEYS.TRANSACTIONS`     | Array of transactions (income, expense, transfer).                                       |
+| `ledger_accounts`             | `STORAGE_KEYS.ACCOUNTS`         | Array of financial accounts (assets & credit liabilities).                               |
+| `ledger_budgets`              | `STORAGE_KEYS.BUDGETS`          | Array of monthly category budgets.                                                       |
+| `ledger_investments`          | `STORAGE_KEYS.INVESTMENTS`      | Array of portfolio holdings.                                                             |
+| `ledger_settings`             | `STORAGE_KEYS.SETTINGS`         | Object storing user display preferences, currency, and theme.                            |
+| `ledger_networth_history`     | `STORAGE_KEYS.NETWORTH_HISTORY` | Array of historical net-worth snapshots.                                                 |
+| `planning_<profileId>`        | `src/services/planning.js`      | Profile-scoped savings goals, recurring commitments, and completed lessons.              |
+| `imports_<profileId>`         | `src/services/statements.js`    | Profile-scoped statement import audit log for duplicate checks and undo.                 |
+| `ledger_profile_<profileId>`  | `src/services/storage.js`       | Saved snapshots when switching between demo profiles.                                    |
 
 ---
 
@@ -24,146 +29,65 @@ Folio stores all data under the following key names in browser `localStorage`. S
 
 ### 2.1 Transaction
 
-Transactions capture income, expenses, and inter-account transfers.
-
 ```typescript
 interface Transaction {
-  id: string; // UUID string generated via crypto.randomUUID()
+  id: string;
   type: 'expense' | 'income' | 'transfer';
-  merchant: string; // Primary merchant or description (e.g. "Apple Store")
-  description: string; // Compatibility alias matching merchant
-  category: string; // Category name from CATEGORIES list ("Other" for transfers)
-  amount: number; // Positive numeric value in base units
-  accountId: string; // ID of the origin account
-  toAccountId?: string; // ID of destination account (transfers only)
-  date: string; // ISO 8601 calendar date (YYYY-MM-DD)
-  notes?: string; // Optional notes (max 500 characters)
-  createdAt: string; // ISO timestamp (e.g. 2026-08-10T14:32:00.000Z)
-  updatedAt?: string; // ISO timestamp of last modification
+  merchant: string;
+  description: string;
+  category: string; // From DEFAULT_CATEGORIES ("Other" for transfers)
+  amount: number; // Positive numeric value
+  accountId: string; // Source account ID
+  toAccountId?: string; // Destination account ID (transfers only)
+  date: string; // ISO calendar date (YYYY-MM-DD)
+  person?: string; // Optional person/split tag
+  notes?: string;
+  importId?: string; // Reference to statement import batch if imported
+  createdAt: string;
+  updatedAt?: string;
 }
 ```
-
-#### Transfer Mechanics
-
-- **Income**: Increases source `accountId` balance. Included in income metrics.
-- **Expense**: Decreases source `accountId` balance. Included in expense & budget metrics.
-- **Transfer**: Decreases source `accountId` balance and increases destination `toAccountId` balance. **Excluded** from income and expense metrics to prevent artificial inflation of cash flow.
-
----
 
 ### 2.2 Account
 
-Represents an asset account (savings, checking, cash, investment) or liability account (credit card, loan).
-
 ```typescript
 interface Account {
-  id: string; // UUID string (e.g. "acc_1")
-  name: string; // Account title (e.g. "Chase Sapphire Preferred")
+  id: string;
+  name: string;
   type: 'savings' | 'current' | 'credit' | 'cash' | 'investment';
-  balance: number; // Numeric balance in base units
-  icon: string; // Key mapping to Lucide icon (e.g. "Landmark", "CreditCard")
-  createdAt: string; // ISO timestamp
-  updatedAt?: string; // ISO timestamp
+  balance: number;
+  creditLimit?: number;
+  statementBalance?: number;
+  minimumDue?: number;
+  statementDate?: string;
+  dueDate?: string;
+  icon?: string;
+  isPrimary?: boolean;
+  createdAt: string;
+  updatedAt?: string;
 }
 ```
 
-#### Guarded Deletion Rule
+- **Guarded Deletion**: `deleteAccount(id, { reassignTo })` refuses to delete an account with existing transactions unless `reassignTo` is specified.
+- **Credit Cards**: Expenses increase card balance (liability); repayments via transfer decrease liability without counting as a second expense.
 
-An account **cannot be deleted** if it has associated transactions unless the user reassigns those transactions to another active account. `storage.deleteAccount(id, { reassignTo })` ensures zero orphaned records in the database.
+### 2.3 Budget & Investment Holding
 
----
+- **Budget**: `{ id, category, limit, month?, createdAt }` — categories sourced from `EXPENSE_CATEGORIES` in `src/constants/finance.js`.
+- **Investment Holding**: `{ id, name, symbol, type, units, avgPrice, currentPrice, investedValue?, currentValue?, notes?, createdAt }`.
 
-### 2.3 Budget
+### 2.4 Planning & Imports
 
-Monthly category spending targets.
-
-```typescript
-interface Budget {
-  id: string; // UUID string (e.g. "bgt_1")
-  category: string; // Matches a standard transaction category
-  limit: number; // Maximum planned monthly spend
-  month: string; // Target month in YYYY-MM format
-  createdAt: string; // ISO timestamp
-}
-```
+- **Planning (`planning_<profileId>`)**:
+  - `goals`: `{ id, name, accountId, target, allocated, targetDate? }`
+  - `recurring`: `{ id, name, amount, nextDue, frequency: 'weekly' | 'monthly' | 'yearly' }`
+  - `completedLessons`: `string[]`
+- **Imports (`imports_<profileId>`)**: `{ id, name, accountId, mode: 'history' | 'apply', status: 'committed' | 'undone', items: string[], createdAt }`.
 
 ---
 
-### 2.4 Investment Holding
+## 3. Backup, Export & Import
 
-Portfolio positions across equities, index funds, crypto, and commodities.
+`exportAllData()` serializes `version`, `schemaVersion` (`4`), `exportedAt`, `transactions`, `accounts`, `budgets`, `investments`, `settings`, `netWorthHistory`, and active profile `planning` + `imports` into JSON.
 
-```typescript
-interface Holding {
-  id: string; // UUID string (e.g. "inv_1")
-  name: string; // Asset name (e.g. "Vanguard Total World ETF")
-  symbol: string; // Ticker symbol (e.g. "VT")
-  type: 'stock' | 'mutual_fund' | 'crypto' | 'gold' | 'other';
-  units: number; // Quantity of units held
-  avgPrice: number; // Average purchase price per unit
-  currentPrice: number; // Latest estimated price per unit
-  notes?: string; // Optional notes
-  createdAt: string; // ISO timestamp
-}
-```
-
----
-
-### 2.5 Settings
-
-Global user preferences and localization settings.
-
-```typescript
-interface Settings {
-  userName: string; // User display name (defaults to "Aritra")
-  email?: string; // User contact email
-  currency: 'INR' | 'USD' | 'EUR'; // Selected display currency
-  theme: 'light' | 'dark' | 'system'; // Visual theme preference
-  defaultCategory: string; // Default category for new transactions
-  schemaVersion: number; // Current schema version (2)
-}
-```
-
----
-
-## 3. Data Integrity & Calculations
-
-Folio relies on **derived financial computations** located in `src/utils/calculations.js`. Calculations are deterministic pure functions:
-
-| Computation           | Formula                                                                               | Description                                 |
-| :-------------------- | :------------------------------------------------------------------------------------ | :------------------------------------------ |
-| **Total Assets**      | $\sum \text{balance}(\text{savings}, \text{current}, \text{cash}, \text{investment})$ | Total value of positive wealth stores       |
-| **Total Liabilities** | $\sum \text{balance}(\text{credit}, \text{loans})$                                    | Total outstanding debts and balances owed   |
-| **Net Worth**         | $\text{Total Assets} - \text{Total Liabilities}$                                      | True net capital across all linked accounts |
-| **Monthly Cash Flow** | $\text{Income}_{\text{month}} - \text{Expenses}_{\text{month}}$                       | Net monthly capital gain / burn             |
-| **Savings Rate**      | $\frac{\text{Income} - \text{Expenses}}{\text{Income}} \times 100$                    | Percentage of monthly income preserved      |
-| **Portfolio Value**   | $\sum (\text{units} \times \text{currentPrice})$                                      | Real-time estimated valuation of holdings   |
-
----
-
-## 4. Backup, Export, & Import Specification
-
-Folio exports backups as an uncompressed, versioned JSON payload:
-
-```json
-{
-  "version": 2,
-  "exportedAt": "2026-09-08T14:30:00.000Z",
-  "data": {
-    "transactions": [ ... ],
-    "accounts": [ ... ],
-    "budgets": [ ... ],
-    "investments": [ ... ],
-    "settings": { ... },
-    "netWorthHistory": [ ... ]
-  }
-}
-```
-
-### Safety & Import Rules:
-
-1. **Schema Validation**: `storage.validateBackup(payload)` checks for the presence of required root keys and valid array shapes before applying changes.
-2. **Pre-Import Snapshot**: Before overwriting the current state with an imported file, `storage.createPreImportBackup()` triggers an automated backup download of the existing dataset.
-3. **Reset to Demo vs. Erase All**:
-   - `resetToDemo()` wipes current records and restores initial seed mock data (`mockData.js`).
-   - `eraseAllData()` permanently wipes all records with zero re-seeding, testing true empty states.
+`validateBackup(data)` verifies payload structure before `importData(jsonString)` commits atomically via `atomic()`.

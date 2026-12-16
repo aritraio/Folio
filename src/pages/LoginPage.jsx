@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Cloud, Download, Upload, LogOut } from 'lucide-react';
-import { PageHeading, Panel } from '../components/ui/WorkspaceUI';
-import { api, cloudStatus } from '../services/cloud';
-import { snapshotWorkspace, restoreWorkspace } from '../services/workspace';
-import { downloadBackup, notifyDataUpdated, validateBackup } from '../services/storage';
+import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
+import { api, cloudStatus } from '@/services/cloud';
+import { snapshotWorkspace, restoreWorkspace } from '@/services/workspace';
+import { downloadBackup, notifyDataUpdated, validateBackup } from '@/services/storage';
+import { SETTINGS_UPDATED_EVENT } from '@/constants/finance';
 export default function LoginPage() {
   const [status, setStatus] = useState(null),
     [email, setEmail] = useState(''),
@@ -76,7 +77,7 @@ export default function LoginPage() {
         downloadBackup();
         restoreWorkspace(result.data);
         notifyDataUpdated();
-        window.dispatchEvent(new Event('ledger_settings_updated'));
+        window.dispatchEvent(new Event(SETTINGS_UPDATED_EVENT));
         setRevision(result.revision);
         setNotice('Cloud backup restored. A copy of your previous local records was downloaded.');
         setConfirm('');

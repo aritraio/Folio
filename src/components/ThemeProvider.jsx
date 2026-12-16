@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getSettings, saveSettings } from '../services/storage';
+import { getSettings, saveSettings } from '@/services/storage';
+import { SETTINGS_UPDATED_EVENT } from '@/constants/finance';
 
 /**
  * ThemeContext — Provides the current resolved theme ('light' | 'dark'),
@@ -83,8 +84,8 @@ export default function ThemeProvider({ children }) {
       const newPref = settings.theme || 'system';
       setPreferenceState(newPref);
     };
-    window.addEventListener('ledger_settings_updated', handler);
-    return () => window.removeEventListener('ledger_settings_updated', handler);
+    window.addEventListener(SETTINGS_UPDATED_EVENT, handler);
+    return () => window.removeEventListener(SETTINGS_UPDATED_EVENT, handler);
   }, []);
 
   // Setter that also persists to localStorage
@@ -92,7 +93,7 @@ export default function ThemeProvider({ children }) {
     setPreferenceState(newPref);
     const settings = getSettings();
     saveSettings({ ...settings, theme: newPref });
-    window.dispatchEvent(new Event('ledger_settings_updated'));
+    window.dispatchEvent(new Event(SETTINGS_UPDATED_EVENT));
   }, []);
 
   return (

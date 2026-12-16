@@ -6,3 +6,5 @@ export { default as Badge } from './Badge';
 export { default as EmptyState } from './EmptyState';
 export { default as Tooltip } from './Tooltip';
 export { default as ConfirmDialog } from './ConfirmDialog';
+export { default as PageLoader } from './PageLoader';
+export { PageHeading, Panel, Metric, Progress } from './WorkspaceUI';

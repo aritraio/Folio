@@ -1,8 +1,8 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
-import Input from '../ui/Input';
-import Select from '../ui/Select';
-import Button from '../ui/Button';
+import Input from '@/components/ui/Input';
+import Select from '@/components/ui/Select';
+import Button from '@/components/ui/Button';
 
 export default function TransactionFilters({
   filters,

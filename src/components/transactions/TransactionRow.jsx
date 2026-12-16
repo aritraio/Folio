@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Pencil, Trash2, Calendar, CreditCard, ArrowLeftRight } from 'lucide-react';
-import Badge from '../ui/Badge';
-import Button from '../ui/Button';
-import ConfirmDialog from '../ui/ConfirmDialog';
-import { formatINR } from '../../utils/formatCurrency';
-import { formatDate } from '../../utils/dateUtils';
-import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLOR } from '../../constants/finance';
-import useChartTheme from '../../utils/useChartTheme';
+import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import { formatINR } from '@/utils/formatCurrency';
+import { formatDate } from '@/utils/dateUtils';
+import { CATEGORY_COLORS, FALLBACK_CATEGORY_COLOR } from '@/constants/finance';
+import useChartTheme from '@/utils/useChartTheme';
 
 /**
  * TransactionRow — Terminal row: JetBrains Mono amounts,

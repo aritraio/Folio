@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Upload, FileCheck2, ArrowRight, RotateCcw } from 'lucide-react';
-import { useData } from '../contexts/DataContext';
-import { DEFAULT_CATEGORIES } from '../constants/finance';
+import { useData } from '@/contexts/DataContext';
+import { DEFAULT_CATEGORIES } from '@/constants/finance';
 import {
   parseStatement,
   duplicateCandidate,
@@ -10,12 +10,12 @@ import {
   getImports,
   undoStatement,
   validDate,
-} from '../services/statements';
-import { localDate } from '../utils/financeV2';
-import { generateId } from '../services/storage';
-import { api } from '../services/cloud';
-import { PageHeading, Panel } from '../components/ui/WorkspaceUI';
-import { formatMoney } from '../utils/formatCurrency';
+} from '@/services/statements';
+import { localDate } from '@/utils/financeV2';
+import { generateId } from '@/services/storage';
+import { api } from '@/services/cloud';
+import { PageHeading, Panel } from '@/components/ui/WorkspaceUI';
+import { formatMoney } from '@/utils/formatCurrency';
 export default function ImportPage() {
   const { accounts, transactions } = useData(),
     [accountId, setAccount] = useState(''),

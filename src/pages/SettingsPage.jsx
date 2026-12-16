@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { User, Palette, Database, Download, Upload, Trash2, Info, Eraser } from 'lucide-react';
-import { useData } from '../contexts/DataContext';
+import { useData } from '@/contexts/DataContext';
 import {
   saveSettings,
   downloadBackup,
@@ -8,9 +8,9 @@ import {
   importData,
   resetToDemo,
   eraseAllData,
-} from '../services/storage';
-import { CURRENCIES } from '../constants/finance';
-import { Input, Select, Button, ConfirmDialog } from '../components/ui';
+} from '@/services/storage';
+import { CURRENCIES } from '@/constants/finance';
+import { Input, Select, Button, ConfirmDialog } from '@/components/ui';
 
 export default function SettingsPage() {
   const { settings, accounts, refresh } = useData();

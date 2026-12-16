@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,9 +18,10 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
-import { saveSettings } from '../../services/storage';
-import { useData } from '../../contexts/DataContext';
-import { useTheme } from '../ThemeProvider';
+import { saveSettings } from '@/services/storage';
+import { useData } from '@/contexts/DataContext';
+import { useTheme } from '@/components/ThemeProvider';
+import PageLoader from '@/components/ui/PageLoader';
 import GlobalSearch from './GlobalSearch';
 import ErrorBoundary from './ErrorBoundary';
 const primary = [
@@ -145,7 +146,9 @@ export default function AppLayout() {
         </header>
         <main id="main-content" className="v-main">
           <ErrorBoundary key={location.pathname}>
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
         <nav className="v-mobile-nav" aria-label="Mobile navigation">
